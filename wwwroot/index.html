@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComicShelf</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --surface: #1b1f24;
+      --surface-hover: #252b32;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #2d3540;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(18, 20, 23, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .view-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .view-tab.active {
+      background: var(--accent);
+      color: #081018;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .week-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 20px;
+      background: #161a1f;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .week-bar.visible {
+      display: flex;
+    }
+
+    .week-label {
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 6px;
+    }
+
+    input, select, button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 0.88rem;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .stats {
+      padding: 10px 20px 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .grid {
+      padding: 16px 20px 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      background: #0d0f12;
+      display: block;
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      line-height: 1.25;
+    }
+
+    .card-sub {
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.2;
+    }
+
+    .badge-row {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #242b35;
+      color: #cbd5e1;
+    }
+
+    .badge.status-read {
+      background: #14532d;
+      color: #bbf7d0;
+    }
+
+    .badge.status-progress {
+      background: #1e3a5f;
+      color: #bae6fd;
+    }
+
+    .badge.status-unread {
+      background: #242b35;
+      color: #94a3b8;
+    }
+
+    /* Drill-Down / Volume Modal */
+    #series-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(8, 10, 12, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #series-modal.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 720px;
+      max-height: 85vh;
+      overflow: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .issue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      width: 100%;
+      padding: 10px 12px;
+    }
+
+
+
+    /* Reader Overlay */
+    #reader-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #0b0d10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+    }
+
+    #reader-modal.open {
+      display: flex;
+    }
+
+    .reader-bar {
+      width: 100%;
+      max-width: 1400px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .reader-title {
+      font-weight: 600;
+      font-size: 1rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .reader-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .reader-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px 0;
+    }
+
+    .stf__wrapper,
+    .stf__block,
+    .stf__item,
+    .comic-page {
+      background: transparent !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .comic-page {
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .comic-page img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .reader-footer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+      <div class="brand">ComicShelf</div>
+      <div class="view-tabs" role="tablist">
+        <button id="tab-all" class="view-tab active" type="button">All Comics</button>
+        <button id="tab-series" class="view-tab" type="button">Series</button>
+        <button id="tab-week" class="view-tab" type="button">By Week</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="search-input" type="search" placeholder="Search series or subtitle..." />
+      <select id="publisher-filter">
+        <option value="">All Publishers</option>
+      </select>
+      <select id="format-filter">
+        <option value="">All Formats</option>
+        <option value="SingleIssue">Single Issues</option>
+        <option value="TradePaperback">Trade Paperbacks</option>
+        <option value="Omnibus">Omnibuses</option>
+        <option value="PdfDocument">PDFs</option>
+      </select>
+      <select id="shelf-filter">
+        <option value="">All Shelves</option>
+        <option value="sequential">Sequential Volumes</option>
+        <option value="standalone">Standalone Trades / Books</option>
+      </select>
+    </div>
+  </header>
+
+  <div id="week-bar" class="week-bar">
+    <button id="prev-week-btn" type="button">← Previous Week</button>
+    <button id="this-week-btn" type="button">This Week</button>
+    <button id="next-week-btn" type="button">Next Week →</button>
+    <select id="week-select">
+      <option value="">Select Available Week</option>
+    </select>
+    <span id="week-status" class="week-label"></span>
+  </div>
+
+  <div id="stats" class="stats">Loading library...</div>
+  <main id="grid" class="grid"></main>
+
+  <div id="series-modal" aria-modal="true" role="dialog">
+    <div class="modal-panel">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+        <h2 id="series-modal-title" style="margin:0; font-size:1.1rem;"></h2>
+        <button id="close-series-modal-btn" type="button">Close</button>
+      </div>
+      <div id="series-modal-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <div id="reader-modal" aria-modal="true" role="dialog">
+    <div class="reader-bar">
+      <div id="reader-title" class="reader-title"></div>
+      <div class="reader-actions">
+        <button id="fullscreen-btn" type="button">Fullscreen</button>
+        <button id="close-reader-btn" type="button">Close (Esc)</button>
+      </div>
+    </div>
+
+    <div id="reader-stage" class="reader-stage">
+      <div id="flipbook"></div>
+    </div>
+
+    <div class="reader-footer">
+      <button id="prev-page-btn" type="button">Previous</button>
+      <span id="page-indicator">Page 1 / 1</span>
+      <button id="next-page-btn" type="button">Next</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+  <script>
+    let allComics = [];
+    let availableWeeks = [];
+    let selectedWeek = null;
+    let currentView = "all";
+
+    let pageFlip = null;
+    let activeComicId = null;
+    let preparedPageSrcs = [];
+    const seriesMap = new Map();
+
+    const gridEl = document.getElementById("grid");
+    const statsEl = document.getElementById("stats");
+    const searchEl = document.getElementById("search-input");
+    const pubEl = document.getElementById("publisher-filter");
+    const fmtEl = document.getElementById("format-filter");
+    const shelfEl = document.getElementById("shelf-filter");
+
+    const weekBarEl = document.getElementById("week-bar");
+    const weekSelectEl = document.getElementById("week-select");
+    const weekStatusEl = document.getElementById("week-status");
+    const prevWeekBtn = document.getElementById("prev-week-btn");
+    const thisWeekBtn = document.getElementById("this-week-btn");
+    const nextWeekBtn = document.getElementById("next-week-btn");
+
+    const seriesModalEl = document.getElementById("series-modal");
+    const seriesModalTitleEl = document.getElementById("series-modal-title");
+    const seriesModalListEl = document.getElementById("series-modal-list");
+
+    const modalEl = document.getElementById("reader-modal");
+    const stageEl = document.getElementById("reader-stage");
+    const readerTitleEl = document.getElementById("reader-title");
+    const pageIndicatorEl = document.getElementById("page-indicator");
+    const fullscreenBtn = document.getElementById("fullscreen-btn");
+
+    function parseWeekDate(weekStr) {
+      if (!weekStr) return null;
+      const mdy = /^(\d{2})-(\d{2})-(\d{4})$/.exec(weekStr.trim());
+      if (mdy) {
+        const dt = new Date(Number(mdy[3]), Number(mdy[1]) - 1, Number(mdy[2]));
+        return Number.isNaN(dt.getTime()) ? null : dt.getTime();
+      }
+      const parsed = Date.parse(weekStr);
+      return Number.isNaN(parsed) ? null : parsed;
+    }
+
+    function normalizeSeriesKey(title) {
+      return String(title ?? "")
+        .toLowerCase()
+        .replaceAll(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function formatComicHeading(c) {
+      const tag = c.issueNumber != null
+        ? `#${String(c.issueNumber).padStart(3, "0")}`
+        : c.volumeNumber != null
+          ? `Vol. ${c.volumeNumber}`
+          : "";
+      return `${c.seriesTitle} ${tag}`.trim();
+    }
+
+    function getReadStatus(comic) {
+      const last = comic.lastReadPage ?? 0;
+      const total = comic.pageCount ?? null;
+
+      if (total != null && total > 0 && last >= total - 1) {
+        return { label: "Read", state: "read", detail: `${total}/${total} pages` };
+      }
+
+      if (last > 0) {
+        const currentDisplay = total != null ? Math.min(last + 1, total) : last + 1;
+        const detail = total != null ? `Page ${currentDisplay}/${total}` : `Page ${currentDisplay}`;
+        return { label: "In Progress", state: "progress", detail };
+      }
+
+      return { label: "Unread", state: "unread", detail: "Unread" };
+    }
+
+    async function loadLibrary() {
+      const res = await fetch("/api/comics");
+      allComics = await res.json();
+
+      const publishers = [...new Set(allComics.map(c => c.publisher).filter(Boolean))].sort();
+      pubEl.innerHTML = '<option value="">All Publishers</option>' +
+        publishers.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+
+      const weekSet = new Map();
+      for (const c of allComics) {
+        if (c.releaseWeek && !weekSet.has(c.releaseWeek)) {
+          weekSet.set(c.releaseWeek, parseWeekDate(c.releaseWeek) ?? 0);
+        }
+      }
+      availableWeeks = [...weekSet.entries()]
+        .map(([raw, ts]) => ({ raw, ts }))
+        .sort((a, b) => a.ts - b.ts || a.raw.localeCompare(b.raw));
+
+      weekSelectEl.innerHTML = '<option value="">Select Available Week</option>' +
+        availableWeeks.map(w => `<option value="${escapeHtml(w.raw)}">${escapeHtml(w.raw)}</option>`).join("");
+
+      if (availableWeeks.length > 0) {
+        selectedWeek = pickDefaultWeek();
+        weekSelectEl.value = selectedWeek ?? "";
+      }
+
+      render();
+    }
+
+    function pickDefaultWeek() {
+      if (availableWeeks.length === 0) return null;
+      const now = Date.now();
+      const pastOrToday = availableWeeks.filter(w => w.ts <= now);
+      if (pastOrToday.length > 0) {
+        return pastOrToday[pastOrToday.length - 1].raw;
+      }
+      return availableWeeks[0].raw;
+    }
+
+    function setView(viewName) {
+      currentView = viewName;
+      document.getElementById("tab-all").classList.toggle("active", viewName === "all");
+      document.getElementById("tab-series").classList.toggle("active", viewName === "series");
+      document.getElementById("tab-week").classList.toggle("active", viewName === "week");
+      weekBarEl.classList.toggle("visible", viewName === "week");
+      render();
+    }
+
+    function jumpWeek(delta) {
+      if (availableWeeks.length === 0) return;
+      const idx = availableWeeks.findIndex(w => w.raw === selectedWeek);
+      const targetIdx = idx === -1 ? 0 : idx + delta;
+      if (targetIdx < 0 || targetIdx >= availableWeeks.length) return;
+      selectedWeek = availableWeeks[targetIdx].raw;
+      weekSelectEl.value = selectedWeek;
+      render();
+    }
+
+    function jumpToThisWeek() {
+      const target = pickDefaultWeek();
+      if (!target) return;
+      selectedWeek = target;
+      weekSelectEl.value = selectedWeek;
+      render();
+    }
+
+    function updateWeekControls() {
+      if (availableWeeks.length === 0) {
+        prevWeekBtn.disabled = true;
+        nextWeekBtn.disabled = true;
+        thisWeekBtn.disabled = true;
+        weekStatusEl.textContent = "No dated week folders found";
+        return;
+      }
+      const idx = availableWeeks.findIndex(w => w.raw === selectedWeek);
+      prevWeekBtn.disabled = idx <= 0;
+      nextWeekBtn.disabled = idx === -1 || idx >= availableWeeks.length - 1;
+      thisWeekBtn.disabled = false;
+      weekStatusEl.textContent = selectedWeek
+        ? `Week: ${selectedWeek} (${idx + 1} of ${availableWeeks.length} available weeks)`
+        : "";
+    }
+
+    function getBaseFilteredComics() {
+      const q = searchEl.value.trim().toLowerCase();
+      const pub = pubEl.value;
+      const fmt = fmtEl.value;
+      const shelf = shelfEl.value;
+
+      return allComics.filter(c => {
+        if (currentView === "week" && selectedWeek && c.releaseWeek !== selectedWeek) {
+          return false;
+        }
+        if (pub && c.publisher !== pub) return false;
+        if (fmt && c.format !== fmt) return false;
+        if (shelf === "standalone" && !c.isStandalone) return false;
+        if (shelf === "sequential" && (c.format !== "TradePaperback" || c.isStandalone)) return false;
+
+        if (q) {
+          const hay = `${c.seriesTitle} ${c.subtitle ?? ""} ${c.fileName}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function groupBySeries(items) {
+      const map = new Map();
+      for (const item of items) {
+        const key = normalizeSeriesKey(item.seriesTitle);
+        if (!map.has(key)) {
+          map.set(key, {
+            key,
+            seriesTitle: item.seriesTitle.trim(),
+            publisher: item.publisher,
+            items: []
+          });
+        }
+        map.get(key).items.push(item);
+      }
+
+      const groups = [...map.values()].sort((a, b) => a.seriesTitle.localeCompare(b.seriesTitle));
+      for (const g of groups) {
+        g.items.sort((a, b) =>
+          (a.volumeNumber ?? 999999) - (b.volumeNumber ?? 999999) ||
+          (a.issueNumber ?? 999999) - (b.issueNumber ?? 999999) ||
+          (a.year ?? 0) - (b.year ?? 0) ||
+          a.fileName.localeCompare(b.fileName)
+        );
+      }
+      return groups;
+    }
+
+    function renderComicCard(c) {
+      const heading = formatComicHeading(c);
+      const metaParts = [c.publisher, c.year, c.releaseWeek].filter(Boolean);
+      const status = getReadStatus(c);
+
+      return `
+        <article class="card" onclick="openReader(${c.id})">
+          <img src="/api/comics/${c.id}/cover?width=360" alt="${escapeHtml(heading)}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">${escapeHtml(heading)}</div>
+            ${c.subtitle ? `<div class="card-sub">${escapeHtml(c.subtitle)}</div>` : ""}
+            <div class="card-sub">${escapeHtml(metaParts.join(" · "))}</div>
+            <div class="badge-row">
+              <span class="badge status-${status.state}">${escapeHtml(status.label)}</span>
+              <span class="badge">${escapeHtml(c.format)}</span>
+              ${c.isStandalone ? '<span class="badge">Standalone</span>' : ""}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderSeriesCard(group) {
+      const coverSource = group.items[0];
+      const volCount = group.items.filter(x => x.volumeNumber != null).length;
+      const issueCount = group.items.filter(x => x.issueNumber != null).length;
+      const summaryParts = [];
+      if (volCount > 0) summaryParts.push(`${volCount} vol${volCount === 1 ? "" : "s"}`);
+      if (issueCount > 0) summaryParts.push(`${issueCount} issue${issueCount === 1 ? "" : "s"}`);
+      if (summaryParts.length === 0) summaryParts.push(`${group.items.length} item${group.items.length === 1 ? "" : "s"}`);
+
+      return `
+        <article class="card" onclick="openSeriesDrilldown('${encodeURIComponent(group.key)}')">
+          <img src="/api/comics/${coverSource.id}/cover?width=360" alt="${escapeHtml(group.seriesTitle)}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">${escapeHtml(group.seriesTitle)}</div>
+            <div class="card-sub">${escapeHtml(summaryParts.join(" · "))}</div>
+            <div class="card-sub">${escapeHtml(group.publisher)}</div>
+            <div class="badge-row">
+              <span class="badge">Series</span>
+              <span class="badge">${group.items.length} Total</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function render() {
+      updateWeekControls();
+      const filtered = getBaseFilteredComics();
+
+      if (currentView === "series") {
+        const groups = groupBySeries(filtered);
+        seriesMap.clear();
+        for (const g of groups) seriesMap.set(g.key, g);
+
+        statsEl.textContent = `Showing ${groups.length} series (${filtered.length} items) from ${allComics.length} total`;
+        gridEl.innerHTML = groups.map(renderSeriesCard).join("");
+        return;
+      }
+
+      if (shelfEl.value === "sequential") {
+        const groups = groupBySeries(filtered.filter(c => c.format === "TradePaperback" && !c.isStandalone));
+        seriesMap.clear();
+        for (const g of groups) seriesMap.set(g.key, g);
+
+        statsEl.textContent = `Showing ${groups.length} sequential trade series (${filtered.length} volumes)`;
+        gridEl.innerHTML = groups.map(renderSeriesCard).join("");
+        return;
+      }
+
+      statsEl.textContent = currentView === "week" && selectedWeek
+        ? `Week ${selectedWeek}: showing ${filtered.length} comics`
+        : `Showing ${filtered.length} of ${allComics.length} comics`;
+
+      gridEl.innerHTML = filtered.map(renderComicCard).join("");
+    }
+
+    function openSeriesDrilldown(encodedKey) {
+      const key = decodeURIComponent(encodedKey);
+      const group = seriesMap.get(key);
+      if (!group) return;
+
+      seriesModalTitleEl.textContent = `${group.seriesTitle} (${group.items.length})`;
+      seriesModalListEl.innerHTML = group.items.map(item => {
+        const title = item.volumeNumber != null
+          ? `Vol. ${item.volumeNumber}${item.subtitle ? ` — ${item.subtitle}` : ""}`
+          : item.issueNumber != null
+            ? `#${String(item.issueNumber).padStart(3, "0")}${item.subtitle ? ` — ${item.subtitle}` : ""}`
+            : formatComicHeading(item);
+
+        const status = getReadStatus(item);
+        const meta = [
+          item.format,
+          item.year,
+          item.releaseWeek ? `Week ${item.releaseWeek}` : null,
+          status.detail
+        ].filter(Boolean).join(" · ");
+
+        return `
+          <button type="button" class="issue-row" onclick="closeSeriesModal(); openReader(${item.id});">
+            <div>
+              <div style="font-weight:600;">${escapeHtml(title)}</div>
+              <div style="font-size:0.8rem; color:var(--muted);">${escapeHtml(meta)}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge status-${status.state}">${escapeHtml(status.label)}</span>
+              <span>Read →</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      seriesModalEl.classList.add("open");
+    }
+
+    function closeSeriesModal() {
+      seriesModalEl.classList.remove("open");
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function splitSpreadImage(img) {
+      const halfW = Math.floor(img.naturalWidth / 2);
+      const h = img.naturalHeight;
+
+      const makeHalf = (sx) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = halfW;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, sx, 0, halfW, h, 0, 0, halfW, h);
+        return canvas.toDataURL("image/jpeg", 0.9);
+      };
+
+      return [makeHalf(0), makeHalf(halfW)];
+    }
+
+    async function buildReaderPages(comicId, pageCount) {
+      const results = [];
+      for (let i = 0; i < pageCount; i++) {
+        const url = `/api/comics/${comicId}/pages/${i}`;
+        const img = await loadImageElement(url);
+        if (!img) {
+          results.push(url);
+          continue;
+        }
+        if (img.naturalWidth > img.naturalHeight * 1.2) {
+          const [leftSrc, rightSrc] = splitSpreadImage(img);
+          results.push(leftSrc, rightSrc);
+        } else {
+          results.push(url);
+        }
+      }
+      return results;
+    }
+
+    function computeBookDimensions() {
+      const rect = stageEl.getBoundingClientRect();
+      const maxH = Math.max(360, rect.height - 20);
+      const maxSingleW = Math.max(220, Math.floor((rect.width - 32) / 2));
+      const height = Math.min(maxH, Math.floor(maxSingleW / 0.68));
+      const width = Math.max(220, Math.floor(height * 0.68));
+      return { width, height };
+    }
+
+    function mountFlipbook(pageSrcs, startIndex = 0) {
+      const freshHost = document.createElement("div");
+      freshHost.id = "flipbook";
+      stageEl.replaceChildren(freshHost);
+
+      const { width, height } = computeBookDimensions();
+
+      pageFlip = new St.PageFlip(freshHost, {
+        width,
+        height,
+        size: "fixed",
+        showCover: true,
+        drawShadow: false,
+        maxShadowOpacity: 0,
+        flippingTime: 550,
+        useMouseEvents: true
+      });
+
+      const pageElements = pageSrcs.map((src, idx) => {
+        const el = document.createElement("div");
+        el.className = "comic-page";
+        if (idx === 0 || idx === pageSrcs.length - 1) {
+          el.dataset.density = "hard";
+        }
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = `Page ${idx + 1}`;
+        el.appendChild(img);
+        return el;
+      });
+
+      pageFlip.loadFromHTML(pageElements);
+
+      const safeStart = Math.max(0, Math.min(startIndex, Math.max(0, pageSrcs.length - 1)));
+      updatePageIndicator(safeStart, pageSrcs.length);
+
+      if (safeStart > 0) {
+        requestAnimationFrame(() => pageFlip?.turnToPage(safeStart));
+      }
+
+      pageFlip.on("flip", (e) => {
+        updatePageIndicator(e.data, pageSrcs.length);
+        saveReadingProgress(activeComicId, e.data);
+      });
+    }
+
+    async function openReader(comicId) {
+      const infoRes = await fetch(`/api/comics/${comicId}/info`);
+      if (!infoRes.ok) return;
+      const info = await infoRes.json();
+
+      const localComic = allComics.find(c => c.id === comicId);
+      if (localComic) {
+        localComic.pageCount = info.pageCount;
+      }
+
+      activeComicId = comicId;
+      readerTitleEl.textContent = info.issueNumber != null
+        ? `${info.seriesTitle} #${String(info.issueNumber).padStart(3, "0")}`
+        : info.seriesTitle;
+
+      pageIndicatorEl.textContent = "Loading pages...";
+      modalEl.classList.add("open");
+
+      preparedPageSrcs = await buildReaderPages(comicId, info.pageCount);
+      mountFlipbook(preparedPageSrcs, info.lastReadPage ?? 0);
+    }
+
+    function saveReadingProgress(comicId, pageIndex) {
+      if (comicId == null || pageIndex < 0) return;
+
+      const localComic = allComics.find(c => c.id === comicId);
+      if (localComic) {
+        localComic.lastReadPage = pageIndex;
+      }
+
+      fetch(`/api/comics/${comicId}/progress`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pageIndex }),
+        keepalive: true
+      }).catch(() => {});
+    }
+
+    function computeBookDimensions() {
+      const rect = stageEl.getBoundingClientRect();
+      const maxH = Math.max(360, rect.height - 12);
+      const maxSingleW = Math.max(220, Math.floor((rect.width - 8) / 2));
+      const ratio = 0.66;
+      const height = Math.min(maxH, Math.floor(maxSingleW / ratio));
+      const width = Math.max(220, Math.floor(height * ratio));
+      return { width, height };
+    }
+
+    function closeReader() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      if (pageFlip) {
+        try { pageFlip.destroy(); } catch {}
+        pageFlip = null;
+      }
+      const freshHost = document.createElement("div");
+      freshHost.id = "flipbook";
+      stageEl.replaceChildren(freshHost);
+      preparedPageSrcs = [];
+      activeComicId = null;
+      modalEl.classList.remove("open");
+      render();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        modalEl.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function updatePageIndicator(currentIndex, totalPages) {
+      const current = Math.min(Math.max(1, totalPages), currentIndex + 1);
+      pageIndicatorEl.textContent = `Page ${current} / ${Math.max(1, totalPages)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    document.getElementById("tab-all").addEventListener("click", () => setView("all"));
+    document.getElementById("tab-series").addEventListener("click", () => setView("series"));
+    document.getElementById("tab-week").addEventListener("click", () => setView("week"));
+
+    prevWeekBtn.addEventListener("click", () => jumpWeek(-1));
+    nextWeekBtn.addEventListener("click", () => jumpWeek(1));
+    thisWeekBtn.addEventListener("click", jumpToThisWeek);
+    weekSelectEl.addEventListener("change", () => {
+      selectedWeek = weekSelectEl.value || null;
+      render();
+    });
+
+    searchEl.addEventListener("input", render);
+    pubEl.addEventListener("change", render);
+    fmtEl.addEventListener("change", render);
+    shelfEl.addEventListener("change", render);
+
+    document.getElementById("close-series-modal-btn").addEventListener("click", closeSeriesModal);
+    seriesModalEl.addEventListener("click", (e) => {
+      if (e.target === seriesModalEl) closeSeriesModal();
+    });
+
+    fullscreenBtn.addEventListener("click", toggleFullscreen);
+    document.getElementById("close-reader-btn").addEventListener("click", closeReader);
+    document.getElementById("prev-page-btn").addEventListener("click", () => pageFlip?.flipPrev("top"));
+    document.getElementById("next-page-btn").addEventListener("click", () => pageFlip?.flipNext("top"));
+
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenBtn.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen";
+      if (activeComicId && preparedPageSrcs.length > 0) {
+        const currentPage = pageFlip?.getCurrentPageIndex?.() ?? 0;
+        setTimeout(() => mountFlipbook(preparedPageSrcs, currentPage), 60);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (seriesModalEl.classList.contains("open") && e.key === "Escape") {
+        closeSeriesModal();
+        return;
+      }
+      if (!activeComicId) return;
+      if (e.key === "Escape" && !document.fullscreenElement) closeReader();
+      else if (e.key === "ArrowRight") pageFlip?.flipNext("top");
+      else if (e.key === "ArrowLeft") pageFlip?.flipPrev("top");
+    });
+
+    loadLibrary();
+  </script>
+</body>
+</html>

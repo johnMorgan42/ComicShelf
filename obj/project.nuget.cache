@@ -1,13 +1,29 @@
 {
   "version": 2,
-  "dgSpecHash": "b+Ry/JS3XhQ=",
+  "dgSpecHash": "EY3Qhe/tND8=",
   "success": true,
   "projectFilePath": "C:\\Users\\punkd\\projects\\ComicShelf\\ComicShelf.csproj",
   "expectedPackageFiles": [
+    "C:\\Users\\punkd\\.nuget\\packages\\harfbuzzsharp\\8.3.1.5\\harfbuzzsharp.8.3.1.5.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\harfbuzzsharp.nativeassets.macos\\8.3.1.5\\harfbuzzsharp.nativeassets.macos.8.3.1.5.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\harfbuzzsharp.nativeassets.win32\\8.3.1.5\\harfbuzzsharp.nativeassets.win32.8.3.1.5.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\microsoft.data.sqlite\\8.0.10\\microsoft.data.sqlite.8.0.10.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\microsoft.data.sqlite.core\\8.0.10\\microsoft.data.sqlite.core.8.0.10.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\pdfpig\\0.1.16\\pdfpig.0.1.16.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\pdfpig.filters.dct.jpeglibrary\\0.1.16.1\\pdfpig.filters.dct.jpeglibrary.0.1.16.1.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\pdfpig.filters.jbig2.pdfboxjbig2\\0.1.16.2\\pdfpig.filters.jbig2.pdfboxjbig2.0.1.16.2.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\pdfpig.filters.jpx.openjpeg\\0.1.16.2\\pdfpig.filters.jpx.openjpeg.0.1.16.2.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\pdfpig.rendering.skia\\0.1.16.8\\pdfpig.rendering.skia.0.1.16.8.nupkg.sha512",
     "C:\\Users\\punkd\\.nuget\\packages\\sharpcompress\\0.50.12\\sharpcompress.0.50.12.nupkg.sha512",
-    "C:\\Users\\punkd\\.nuget\\packages\\skiasharp\\4.158.0\\skiasharp.4.158.0.nupkg.sha512",
-    "C:\\Users\\punkd\\.nuget\\packages\\skiasharp.nativeassets.macos\\4.158.0\\skiasharp.nativeassets.macos.4.158.0.nupkg.sha512",
-    "C:\\Users\\punkd\\.nuget\\packages\\skiasharp.nativeassets.win32\\4.158.0\\skiasharp.nativeassets.win32.4.158.0.nupkg.sha512"
+    "C:\\Users\\punkd\\.nuget\\packages\\skiasharp\\3.119.4\\skiasharp.3.119.4.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\skiasharp.harfbuzz\\3.119.4\\skiasharp.harfbuzz.3.119.4.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\skiasharp.nativeassets.macos\\3.119.4\\skiasharp.nativeassets.macos.3.119.4.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\skiasharp.nativeassets.win32\\3.119.4\\skiasharp.nativeassets.win32.3.119.4.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\sqlitepclraw.bundle_e_sqlite3\\2.1.6\\sqlitepclraw.bundle_e_sqlite3.2.1.6.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\sqlitepclraw.core\\2.1.6\\sqlitepclraw.core.2.1.6.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\sqlitepclraw.lib.e_sqlite3\\2.1.6\\sqlitepclraw.lib.e_sqlite3.2.1.6.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\sqlitepclraw.provider.e_sqlite3\\2.1.6\\sqlitepclraw.provider.e_sqlite3.2.1.6.nupkg.sha512",
+    "C:\\Users\\punkd\\.nuget\\packages\\system.memory\\4.5.3\\system.memory.4.5.3.nupkg.sha512"
   ],
   "logs": []
 }

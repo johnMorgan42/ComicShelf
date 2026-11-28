@@ -101,3 +101,4 @@ C:\Users\punkd\projects\ComicShelf\obj\Debug\net9.0\refint\ComicShelf.dll
 C:\Users\punkd\projects\ComicShelf\obj\Debug\net9.0\ComicShelf.pdb
 C:\Users\punkd\projects\ComicShelf\obj\Debug\net9.0\ComicShelf.genruntimeconfig.cache
 C:\Users\punkd\projects\ComicShelf\obj\Debug\net9.0\ref\ComicShelf.dll
+C:\Users\punkd\projects\ComicShelf\obj\Debug\net9.0\ComicShelf.sourcelink.json

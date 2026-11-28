@@ -1,26 +1,32 @@
+using ComicShelf.Endpoints;
+using ComicShelf.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddSingleton<ComicArchiveService>();
+builder.Services.AddSingleton<SqliteComicCatalogService>();
+builder.Services.AddSingleton<IComicCatalogService>(sp => sp.GetRequiredService<SqliteComicCatalogService>());
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
-}
+var catalog = app.Services.GetRequiredService<SqliteComicCatalogService>();
+await catalog.ScanLibraryAsync(@"E:\COMICS");
 
-app.UseHttpsRedirection();
-
+app.UseStaticFiles();
 app.UseRouting();
 
-app.UseAuthorization();
+app.MapGet("/", (HttpContext ctx, IWebHostEnvironment env) =>
+{
+    var indexPath = Path.Combine(env.WebRootPath, "index.html");
+    if (!File.Exists(indexPath))
+        return Results.NotFound("wwwroot/index.html not found.");
 
-app.MapStaticAssets();
-app.MapRazorPages()
-   .WithStaticAssets();
+    ctx.Response.ContentType = "text/html; charset=utf-8";
+    return Results.File(indexPath, "text/html; charset=utf-8");
+});
+
+app.MapRazorPages();
+app.MapComicEndpoints();
 
 app.Run();

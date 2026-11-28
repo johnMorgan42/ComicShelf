@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ComicShelf")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e91d1a6eee6635f234ce983d0ff9579f6af2d26b")]
 [assembly: System.Reflection.AssemblyProductAttribute("ComicShelf")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ComicShelf")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

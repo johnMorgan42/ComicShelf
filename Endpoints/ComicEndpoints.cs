@@ -1,0 +1,136 @@
+using ComicShelf.Services;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace ComicShelf.Endpoints;
+
+public interface IComicCatalogService
+{
+    Task<ComicItemRecord?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+}
+
+public sealed record ComicItemRecord(
+    int Id,
+    string FilePath,
+    string SeriesTitle,
+    int? IssueNumber,
+    int LastReadPage
+);
+
+public sealed record SaveProgressRequest(int PageIndex);
+
+public sealed record ComicPageInfoResponse(
+    int Id,
+    string SeriesTitle,
+    int? IssueNumber,
+    int PageCount,
+    int LastReadPage,
+    string CoverUrl
+);
+
+public static class ComicEndpoints
+{
+    public static IEndpointRouteBuilder MapComicEndpoints(this IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("/api/comics");
+
+        group.MapGet("/", async (SqliteComicCatalogService catalog, CancellationToken ct) =>
+        {
+            var items = await catalog.GetAllAsync(ct);
+            return TypedResults.Ok(items);
+        }).WithName("GetAllComics");
+
+        group.MapGet("/{id:int}/cover", GetCoverAsync)
+            .WithName("GetComicCover");
+
+        group.MapGet("/{id:int}/pages/{pageIndex:int}", GetPageAsync)
+            .WithName("GetComicPage");
+
+        group.MapGet("/{id:int}/info", GetComicInfoAsync)
+            .WithName("GetComicInfo");
+
+        group.MapPost("/{id:int}/progress", SaveProgressAsync)
+            .WithName("SaveComicProgress");
+
+        return app;
+    }
+
+    private static async Task<Results<PhysicalFileHttpResult, NotFound>> GetCoverAsync(
+        int id,
+        IComicCatalogService catalog,
+        ComicArchiveService archives,
+        HttpContext httpContext,
+        int? width,
+        CancellationToken cancellationToken)
+    {
+        var comic = await catalog.GetByIdAsync(id, cancellationToken);
+        if (comic is null || !File.Exists(comic.FilePath))
+            return TypedResults.NotFound();
+
+        int maxWidth = Math.Clamp(width ?? 360, 120, 1200);
+        var coverPath = await archives.GetOrCreateCoverThumbnailAsync(
+            comic.FilePath,
+            maxWidth: maxWidth,
+            cancellationToken: cancellationToken);
+
+        httpContext.Response.Headers.CacheControl = "public,max-age=86400";
+        return TypedResults.PhysicalFile(coverPath, "image/jpeg");
+    }
+
+    private static async Task<Results<FileContentHttpResult, NotFound, BadRequest<string>>> GetPageAsync(
+        int id,
+        int pageIndex,
+        IComicCatalogService catalog,
+        ComicArchiveService archives,
+        HttpContext httpContext,
+        CancellationToken cancellationToken)
+    {
+        if (pageIndex < 0)
+            return TypedResults.BadRequest("pageIndex must be 0 or greater.");
+
+        var comic = await catalog.GetByIdAsync(id, cancellationToken);
+        if (comic is null || !File.Exists(comic.FilePath))
+            return TypedResults.NotFound();
+
+        var page = await archives.GetPageAsync(comic.FilePath, pageIndex, cancellationToken);
+        if (page is null)
+            return TypedResults.NotFound();
+
+        httpContext.Response.Headers.CacheControl = "private,max-age=3600";
+        httpContext.Response.Headers["X-Page-Count"] = page.PageCount.ToString();
+
+        return TypedResults.Bytes(page.Bytes, contentType: page.ContentType);
+    }
+
+    private static async Task<Results<Ok<ComicPageInfoResponse>, NotFound>> GetComicInfoAsync(
+        int id,
+        IComicCatalogService catalog,
+        ComicArchiveService archives,
+        CancellationToken cancellationToken)
+    {
+        var comic = await catalog.GetByIdAsync(id, cancellationToken);
+        if (comic is null || !File.Exists(comic.FilePath))
+            return TypedResults.NotFound();
+
+        int pageCount = archives.GetPageCount(comic.FilePath);
+        return TypedResults.Ok(new ComicPageInfoResponse(
+            comic.Id,
+            comic.SeriesTitle,
+            comic.IssueNumber,
+            pageCount,
+            comic.LastReadPage,
+            $"/api/comics/{comic.Id}/cover"));
+    }
+
+    private static async Task<Results<Ok, BadRequest<string>>> SaveProgressAsync(
+        int id,
+        SaveProgressRequest request,
+        SqliteComicCatalogService catalog,
+        CancellationToken cancellationToken)
+    {
+        if (request.PageIndex < 0)
+            return TypedResults.BadRequest("PageIndex must be 0 or greater.");
+
+        await catalog.UpdateLastReadPageAsync(id, request.PageIndex, cancellationToken);
+        return TypedResults.Ok();
+    }
+}

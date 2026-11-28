@@ -1,0 +1,118 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v9.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v9.0": {
+      "ComicShelf/1.0.0": {
+        "dependencies": {
+          "SharpCompress": "0.50.12",
+          "SkiaSharp": "4.158.0"
+        },
+        "runtime": {
+          "ComicShelf.dll": {}
+        }
+      },
+      "SharpCompress/0.50.12": {
+        "runtime": {
+          "lib/net8.0/SharpCompress.dll": {
+            "assemblyVersion": "0.50.12.0",
+            "fileVersion": "0.50.12.0"
+          }
+        }
+      },
+      "SkiaSharp/4.158.0": {
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "4.158.0",
+          "SkiaSharp.NativeAssets.macOS": "4.158.0"
+        },
+        "runtime": {
+          "lib/net9.0/SkiaSharp.dll": {
+            "assemblyVersion": "4.158.0.0",
+            "fileVersion": "4.158.0.0"
+          }
+        }
+      },
+      "SkiaSharp.NativeAssets.macOS/4.158.0": {
+        "runtimeTargets": {
+          "runtimes/osx/native/libSkiaSharp.dylib": {
+            "rid": "osx",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "SkiaSharp.NativeAssets.Win32/4.158.0": {
+        "runtimeTargets": {
+          "runtimes/win-arm64/native/libSkiaSharp.dll": {
+            "rid": "win-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-arm64/native/libSkiaSharp.pdb": {
+            "rid": "win-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x64/native/libSkiaSharp.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x64/native/libSkiaSharp.pdb": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x86/native/libSkiaSharp.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win-x86/native/libSkiaSharp.pdb": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "ComicShelf/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "SharpCompress/0.50.12": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-mWQN8nU4VTF0LMJSQsKLpMScgWzVuF9OE17r9y/kiXb6ssW2JIgWaCjWeNmD1Jt6N5u6Hs1aksJoRdLbb7jTcw==",
+      "path": "sharpcompress/0.50.12",
+      "hashPath": "sharpcompress.0.50.12.nupkg.sha512"
+    },
+    "SkiaSharp/4.158.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-EcQW2hYO9N23HaU3JbuqLJOsowxt9uJBBTUvQK9hNvs+sJOz17IBE6gpd5L8R6RcbvalbuRtI4WslZSfS/edVQ==",
+      "path": "skiasharp/4.158.0",
+      "hashPath": "skiasharp.4.158.0.nupkg.sha512"
+    },
+    "SkiaSharp.NativeAssets.macOS/4.158.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-KldVRYCbwIQtAfUyGGKnkPeGYZohvRikZI0sHe9f4QxN0LtKqn70j4GB4diEVcfpO5/Tt3+H/aIqUCZ1wRgTdg==",
+      "path": "skiasharp.nativeassets.macos/4.158.0",
+      "hashPath": "skiasharp.nativeassets.macos.4.158.0.nupkg.sha512"
+    },
+    "SkiaSharp.NativeAssets.Win32/4.158.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-7+7mqPOFD8oINjuVHS358PpOX2yERNnBZbQDFhPeHxEYLpOmMEaO+k7XzKdhPEUiPRZtLvf3RmG1xJRaAaEUZw==",
+      "path": "skiasharp.nativeassets.win32/4.158.0",
+      "hashPath": "skiasharp.nativeassets.win32.4.158.0.nupkg.sha512"
+    }
+  }
+}

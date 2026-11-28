@@ -138,12 +138,67 @@
       border-color: var(--accent);
     }
 
-    .card img {
+    .cover-wrap {
+      position: relative;
       width: 100%;
       aspect-ratio: 2 / 3;
-      object-fit: cover;
+      overflow: hidden;
       background: #0d0f12;
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
+    }
+
+    /* In Progress: slowly moving gold outline around the cover */
+    .card.status-progress .cover-wrap {
+      padding: 3px;
+    }
+
+    .card.status-progress .cover-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 230deg,
+        #b45309 275deg,
+        #facc15 320deg,
+        #fef08a 345deg,
+        transparent 360deg
+      );
+      animation: spin-gold 6s linear infinite;
+      z-index: 0;
+    }
+
+    .card.status-progress .cover-wrap img {
+      position: relative;
+      z-index: 1;
+      border-radius: 3px;
+    }
+
+    @keyframes spin-gold {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Read: gold gradient overlay over the cover */
+    .card.status-read .cover-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(254, 240, 138, 0.28) 0%,
+        rgba(234, 179, 8, 0.34) 50%,
+        rgba(146, 64, 14, 0.52) 100%
+      );
+      box-shadow: inset 0 0 0 2px rgba(250, 204, 21, 0.65);
+      pointer-events: none;
+      z-index: 2;
     }
 
     .card-body {
@@ -472,7 +527,12 @@
       const last = comic.lastReadPage ?? 0;
       const total = comic.pageCount ?? null;
 
-      if (total != null && total > 0 && last >= total - 1) {
+      const isRead =
+        total != null &&
+        total > 0 &&
+        (last >= total - 1 || (total > 2 && total % 2 === 1 && last >= total - 2));
+
+      if (isRead) {
         return { label: "Read", state: "read", detail: `${total}/${total} pages` };
       }
       if (last > 0) {
@@ -619,8 +679,10 @@
       const status = getReadStatus(c);
 
       return `
-        <article class="card" onclick="openReader(${c.id})">
-          <img src="/api/comics/${c.id}/cover?width=360" alt="${escapeHtml(heading)}" loading="lazy" />
+        <article class="card status-${status.state}" onclick="openReader(${c.id})">
+          <div class="cover-wrap">
+            <img src="/api/comics/${c.id}/cover?width=360" alt="${escapeHtml(heading)}" loading="lazy" />
+          </div>
           <div class="card-body">
             <div class="card-title">${escapeHtml(heading)}</div>
             ${c.subtitle ? `<div class="card-sub">${escapeHtml(c.subtitle)}</div>` : ""}
@@ -824,8 +886,12 @@
       }
 
       pageFlip.on("flip", (e) => {
-        updatePageIndicator(e.data, pageSrcs.length);
-        saveReadingProgress(activeComicId, e.data);
+        const total = pageSrcs.length;
+        const isFinalOddSpread = total > 2 && total % 2 === 1 && e.data >= total - 2;
+        const effectiveIndex = isFinalOddSpread ? total - 1 : e.data;
+
+        updatePageIndicator(effectiveIndex, total);
+        saveReadingProgress(activeComicId, effectiveIndex);
       });
     }
 

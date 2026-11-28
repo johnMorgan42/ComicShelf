@@ -51,6 +51,8 @@ public static class ComicEndpoints
         group.MapPost("/{id:int}/progress", SaveProgressAsync)
             .WithName("SaveComicProgress");
 
+        group.MapGet("/{id:int}/download", DownloadComicAsync)
+            .WithName("DownloadComic");
         return app;
     }
 
@@ -132,5 +134,30 @@ public static class ComicEndpoints
 
         await catalog.UpdateLastReadPageAsync(id, request.PageIndex, cancellationToken);
         return TypedResults.Ok();
+    }
+
+    private static async Task<Results<PhysicalFileHttpResult, NotFound>> DownloadComicAsync(
+        int id,
+        IComicCatalogService catalog,
+        CancellationToken cancellationToken)
+    {
+        var comic = await catalog.GetByIdAsync(id, cancellationToken);
+        if (comic is null || !File.Exists(comic.FilePath))
+            return TypedResults.NotFound();
+
+        var contentType = Path.GetExtension(comic.FilePath).ToLowerInvariant() switch
+        {
+            ".pdf" => "application/pdf",
+            ".cbz" => "application/vnd.comicbook+zip",
+            ".cbr" => "application/vnd.comicbook-rar",
+            _ => "application/octet-stream"
+        };
+
+        var fileName = Path.GetFileName(comic.FilePath);
+        return TypedResults.PhysicalFile(
+            comic.FilePath,
+            contentType: contentType,
+            fileDownloadName: fileName,
+            enableRangeProcessing: true);
     }
 }

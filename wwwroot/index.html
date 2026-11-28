@@ -252,6 +252,28 @@
       color: #94a3b8;
     }
 
+    .card-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .card-download-btn {
+      width: 100%;
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      background: #20262e;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 5px;
+    }
+
+    .card-download-btn:hover {
+      background: #2b3440;
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
     /* Reader Overlay */
     #reader-modal {
       position: fixed;
@@ -402,9 +424,10 @@
         <span id="zoom-label" style="min-width:46px; text-align:center; font-size:0.85rem; color:var(--muted);">100%</span>
         <button id="zoom-in-btn" type="button" title="Zoom In">+</button>
         <button id="zoom-reset-btn" type="button">Reset</button>
+        <button id="download-comic-btn" type="button">Download</button>
         <button id="fullscreen-btn" type="button">Fullscreen</button>
         <button id="close-reader-btn" type="button">Close (Esc)</button>
-      </div>
+</div>
     </div>
 
     <div id="reader-stage" class="reader-stage">
@@ -524,23 +547,23 @@
     }
 
     function getReadStatus(comic) {
-      const last = comic.lastReadPage ?? 0;
-      const total = comic.pageCount ?? null;
+        const last = comic.lastReadPage ?? 0;
+        const total = comic.pageCount ?? null;
 
-      const isRead =
-        total != null &&
-        total > 0 &&
-        (last >= total - 1 || (total > 2 && total % 2 === 1 && last >= total - 2));
+        const isRead =
+            total != null &&
+            total > 0 &&
+            (last >= total - 1 || (total > 2 && total % 2 === 1 && last >= total - 2));
 
-      if (isRead) {
-        return { label: "Read", state: "read", detail: `${total}/${total} pages` };
-      }
-      if (last > 0) {
-        const currentDisplay = total != null ? Math.min(last + 1, total) : last + 1;
-        const detail = total != null ? `Page ${currentDisplay}/${total}` : `Page ${currentDisplay}`;
-        return { label: "In Progress", state: "progress", detail };
-      }
-      return { label: "Unread", state: "unread", detail: "Unread" };
+        if (isRead) {
+            return { label: "Read", state: "read", detail: `${total}/${total} pages` };
+        }
+        if (last > 0) {
+            const currentDisplay = total != null ? Math.min(last + 1, total) : last + 1;
+            const detail = total != null ? `Page ${currentDisplay}/${total}` : `Page ${currentDisplay}`;
+            return { label: "In Progress", state: "progress", detail };
+        }
+        return { label: "Unread", state: "unread", detail: "Unread" };
     }
 
     async function loadLibrary() {
@@ -691,6 +714,9 @@
               <span class="badge status-${status.state}">${escapeHtml(status.label)}</span>
               <span class="badge">${escapeHtml(getFormatLabel(c.format))}</span>
               ${c.isStandalone ? '<span class="badge">Standalone</span>' : ""}
+            </div>
+            <div class="card-actions">
+              <button class="card-download-btn" type="button" onclick="downloadComic(event, ${c.id})">Download</button>
             </div>
           </div>
         </article>
@@ -916,6 +942,12 @@
       mountFlipbook(preparedPageSrcs, info.lastReadPage ?? 0);
     }
 
+    function downloadComic(event, comicId) {
+      event.stopPropagation();
+      if (!comicId) return;
+      window.location.href = `/api/comics/${comicId}/download`;
+    }
+
     function saveReadingProgress(comicId, pageIndex) {
       if (comicId == null || pageIndex < 0) return;
       const localComic = allComics.find(c => c.id === comicId);
@@ -1028,6 +1060,10 @@
     document.getElementById("close-reader-btn").addEventListener("click", closeReader);
     document.getElementById("prev-page-btn").addEventListener("click", () => pageFlip?.flipPrev("top"));
     document.getElementById("next-page-btn").addEventListener("click", () => pageFlip?.flipNext("top"));
+    document.getElementById("download-comic-btn").addEventListener("click", () => {
+        if (!activeComicId) return;
+        window.location.href = `/api/comics/${activeComicId}/download`;
+    });
 
     document.addEventListener("fullscreenchange", () => {
       fullscreenBtn.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen";

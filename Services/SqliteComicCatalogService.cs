@@ -21,7 +21,8 @@ public sealed record ComicCatalogEntry(
     int? Year,
     bool IsStandalone,
     int LastReadPage,
-    int? PageCount
+    int? PageCount,
+    bool IsRead
 );
 
 public sealed class SqliteComicCatalogService : IComicCatalogService
@@ -44,9 +45,11 @@ public sealed class SqliteComicCatalogService : IComicCatalogService
         EnsureSchema();
     }
 
+    private SqliteConnection CreateConnection() => new(_connectionString);
+
     private void EnsureSchema()
     {
-        using var conn = new SqliteConnection(_connectionString);
+        using var conn = CreateConnection();
         conn.Open();
 
         using var cmd = conn.CreateCommand();
@@ -68,6 +71,7 @@ public sealed class SqliteComicCatalogService : IComicCatalogService
                 IsStandalone INTEGER NOT NULL DEFAULT 0,
                 LastReadPage INTEGER NOT NULL DEFAULT 0,
                 PageCount INTEGER NULL,
+                IsRead INTEGER NOT NULL DEFAULT 0,
                 DateIndexed TEXT NOT NULL
             );
 
@@ -75,6 +79,25 @@ public sealed class SqliteComicCatalogService : IComicCatalogService
             CREATE INDEX IF NOT EXISTS IX_Comics_Series_Format ON Comics (SeriesTitle, Format, VolumeNumber, IssueNumber);
             """;
         cmd.ExecuteNonQuery();
+
+        EnsureColumnExists(conn, "IsRead", "INTEGER NOT NULL DEFAULT 0");
+    }
+
+    private static void EnsureColumnExists(SqliteConnection conn, string columnName, string columnDefinition)
+    {
+        using var checkCmd = conn.CreateCommand();
+        checkCmd.CommandText = "PRAGMA table_info(Comics);";
+
+        using var reader = checkCmd.ExecuteReader();
+        while (reader.Read())
+        {
+            if (string.Equals(reader.GetString(1), columnName, StringComparison.OrdinalIgnoreCase))
+                return;
+        }
+
+        using var alterCmd = conn.CreateCommand();
+        alterCmd.CommandText = $"ALTER TABLE Comics ADD COLUMN {columnName} {columnDefinition};";
+        alterCmd.ExecuteNonQuery();
     }
 
     public async Task<int> ScanLibraryAsync(string rootPath, CancellationToken cancellationToken = default)
@@ -90,7 +113,7 @@ public sealed class SqliteComicCatalogService : IComicCatalogService
             .Select(f => ComicParser.Parse(rootPath, f))
             .ToList();
 
-        await using var conn = new SqliteConnection(_connectionString);
+        await using var conn = CreateConnection();
         await conn.OpenAsync(cancellationToken);
 
         await using var tx = await conn.BeginTransactionAsync(cancellationToken);
@@ -151,11 +174,16 @@ public sealed class SqliteComicCatalogService : IComicCatalogService
 
     public async Task<ComicItemRecord?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        await using var conn = new SqliteConnection(_connectionString);
+        await using var conn = CreateConnection();
         await conn.OpenAsync(cancellationToken);
 
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT Id, FilePath, SeriesTitle, IssueNumber, LastReadPage FROM Comics WHERE Id = $id LIMIT 1;";
+        cmd.CommandText = """
+            SELECT Id, FilePath, SeriesTitle, IssueNumber, LastReadPage, PageCount, IsRead
+            FROM Comics
+            WHERE Id = $id
+            LIMIT 1;
+            """;
         cmd.Parameters.AddWithValue("$id", id);
 
         await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
@@ -163,11 +191,13 @@ public sealed class SqliteComicCatalogService : IComicCatalogService
             return null;
 
         return new ComicItemRecord(
-            reader.GetInt32(0),
-            reader.GetString(1),
-            reader.GetString(2),
-            reader.IsDBNull(3) ? null : reader.GetInt32(3),
-            reader.GetInt32(4)
+            Id: reader.GetInt32(0),
+            FilePath: reader.GetString(1),
+            SeriesTitle: reader.GetString(2),
+            IssueNumber: reader.IsDBNull(3) ? null : reader.GetInt32(3),
+            LastReadPage: reader.GetInt32(4),
+            PageCount: reader.IsDBNull(5) ? null : reader.GetInt32(5),
+            IsRead: !reader.IsDBNull(6) && reader.GetInt32(6) != 0
         );
     }
 
@@ -175,14 +205,14 @@ public sealed class SqliteComicCatalogService : IComicCatalogService
     {
         var results = new List<ComicCatalogEntry>();
 
-        await using var conn = new SqliteConnection(_connectionString);
+        await using var conn = CreateConnection();
         await conn.OpenAsync(cancellationToken);
 
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = """
             SELECT Id, FilePath, FileName, Extension, Publisher, ReleaseWeek,
                    InCollectionsFolder, SeriesTitle, Subtitle, Format,
-                   IssueNumber, VolumeNumber, Year, IsStandalone, LastReadPage, PageCount
+                   IssueNumber, VolumeNumber, Year, IsStandalone, LastReadPage, PageCount, IsRead
             FROM Comics
             ORDER BY SeriesTitle ASC, VolumeNumber ASC, IssueNumber ASC, Year ASC;
             """;
@@ -208,7 +238,8 @@ public sealed class SqliteComicCatalogService : IComicCatalogService
                 Year: reader.IsDBNull(12) ? null : reader.GetInt32(12),
                 IsStandalone: reader.GetInt32(13) != 0,
                 LastReadPage: reader.GetInt32(14),
-                PageCount: reader.IsDBNull(15) ? null : reader.GetInt32(15)
+                PageCount: reader.IsDBNull(15) ? null : reader.GetInt32(15),
+                IsRead: !reader.IsDBNull(16) && reader.GetInt32(16) != 0
             ));
         }
 
@@ -217,13 +248,66 @@ public sealed class SqliteComicCatalogService : IComicCatalogService
 
     public async Task UpdateLastReadPageAsync(int id, int pageIndex, CancellationToken cancellationToken = default)
     {
-        await using var conn = new SqliteConnection(_connectionString);
+        await using var conn = CreateConnection();
         await conn.OpenAsync(cancellationToken);
 
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = "UPDATE Comics SET LastReadPage = $page WHERE Id = $id;";
+        cmd.CommandText = """
+            UPDATE Comics
+            SET LastReadPage = $page,
+                IsRead = CASE
+                    WHEN PageCount IS NOT NULL AND PageCount > 0 AND $page >= PageCount - 1 THEN 1
+                    ELSE IsRead
+                END
+            WHERE Id = $id;
+            """;
         cmd.Parameters.AddWithValue("$page", Math.Max(0, pageIndex));
         cmd.Parameters.AddWithValue("$id", id);
+        await cmd.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task SetPageCountAsync(int id, int pageCount, CancellationToken cancellationToken = default)
+    {
+        await using var conn = CreateConnection();
+        await conn.OpenAsync(cancellationToken);
+
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            UPDATE Comics
+            SET PageCount = $pageCount,
+                IsRead = CASE
+                    WHEN $pageCount > 0 AND LastReadPage >= $pageCount - 1 THEN 1
+                    ELSE IsRead
+                END
+            WHERE Id = $id;
+            """;
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.Parameters.AddWithValue("$pageCount", pageCount);
+        await cmd.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public async Task UpdateProgressAsync(int id, int pageIndex, int? pageCount, bool? isRead, CancellationToken cancellationToken = default)
+    {
+        await using var conn = CreateConnection();
+        await conn.OpenAsync(cancellationToken);
+
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            UPDATE Comics
+            SET LastReadPage = $pageIndex,
+                PageCount = COALESCE($pageCount, PageCount),
+                IsRead = CASE
+                    WHEN $isRead = 1 THEN 1
+                    WHEN $pageCount IS NOT NULL AND $pageCount > 0 AND $pageIndex >= $pageCount - 1 THEN 1
+                    WHEN PageCount IS NOT NULL AND PageCount > 0 AND $pageIndex >= PageCount - 1 THEN 1
+                    ELSE COALESCE($isRead, IsRead)
+                END
+            WHERE Id = $id;
+            """;
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.Parameters.AddWithValue("$pageIndex", Math.Max(0, pageIndex));
+        cmd.Parameters.AddWithValue("$pageCount", (object?)pageCount ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$isRead", isRead.HasValue ? (isRead.Value ? 1 : 0) : DBNull.Value);
         await cmd.ExecuteNonQueryAsync(cancellationToken);
     }
 }

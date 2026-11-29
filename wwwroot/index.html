@@ -359,11 +359,21 @@
     }
 
     .reader-footer {
+      width: 100%;
+      max-width: 1400px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 14px;
       font-size: 0.9rem;
       color: var(--muted);
+    }
+
+    .issue-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
   </style>
 </head>
@@ -390,11 +400,18 @@
         <option value="Omnibus">Omnibuses</option>
         <option value="PdfDocument">PDFs</option>
       </select>
+      <select id="status-filter">
+        <option value="">All Statuses</option>
+        <option value="unread">Unread</option>
+        <option value="progress">In Progress</option>
+        <option value="read">Read</option>
+      </select>
       <select id="shelf-filter">
         <option value="">All Shelves</option>
         <option value="sequential">Sequential Volumes</option>
         <option value="standalone">Standalone Trades / Books</option>
       </select>
+      <button id="rescan-btn" type="button">Rescan Library</button>
     </div>
   </header>
 
@@ -424,10 +441,11 @@
         <span id="zoom-label" style="min-width:46px; text-align:center; font-size:0.85rem; color:var(--muted);">100%</span>
         <button id="zoom-in-btn" type="button" title="Zoom In">+</button>
         <button id="zoom-reset-btn" type="button">Reset</button>
+        <button id="shift-pages-btn" type="button" title="Shift page pairing by +1">Shift +1</button>
         <button id="download-comic-btn" type="button">Download</button>
         <button id="fullscreen-btn" type="button">Fullscreen</button>
         <button id="close-reader-btn" type="button">Close (Esc)</button>
-</div>
+      </div>
     </div>
 
     <div id="reader-stage" class="reader-stage">
@@ -435,9 +453,15 @@
     </div>
 
     <div class="reader-footer">
+      <div class="issue-nav-group">
+        <button id="prev-issue-btn" type="button" disabled>← Prev Issue</button>
+      </div>
       <button id="prev-page-btn" type="button">Previous</button>
       <span id="page-indicator">Page 1 / 1</span>
       <button id="next-page-btn" type="button">Next</button>
+      <div class="issue-nav-group">
+        <button id="next-issue-btn" type="button" disabled>Next Issue →</button>
+      </div>
     </div>
   </div>
 
@@ -451,15 +475,19 @@
 
     let pageFlip = null;
     let activeComicId = null;
+    let activePageCount = null;
     let preparedPageSrcs = [];
     let zoomScale = 1.0;
+    let pageOffset = 0;
 
     const gridEl = document.getElementById("grid");
     const statsEl = document.getElementById("stats");
     const searchEl = document.getElementById("search-input");
     const pubEl = document.getElementById("publisher-filter");
     const fmtEl = document.getElementById("format-filter");
+    const statusEl = document.getElementById("status-filter");
     const shelfEl = document.getElementById("shelf-filter");
+    const rescanBtn = document.getElementById("rescan-btn");
 
     const subnavBarEl = document.getElementById("subnav-bar");
     const activeSeriesHeadingEl = document.getElementById("active-series-heading");
@@ -477,6 +505,8 @@
     const pageIndicatorEl = document.getElementById("page-indicator");
     const zoomLabelEl = document.getElementById("zoom-label");
     const fullscreenBtn = document.getElementById("fullscreen-btn");
+    const prevIssueBtn = document.getElementById("prev-issue-btn");
+    const nextIssueBtn = document.getElementById("next-issue-btn");
 
     const FORMAT_META = {
       0: { key: "SingleIssue", label: "Single Issues" },
@@ -537,6 +567,41 @@
         .trim();
     }
 
+    function compareSeriesIssues(a, b) {
+      return (a.volumeNumber ?? 999999) - (b.volumeNumber ?? 999999) ||
+        (a.issueNumber ?? 999999) - (b.issueNumber ?? 999999) ||
+        (a.year ?? 0) - (b.year ?? 0) ||
+        a.fileName.localeCompare(b.fileName);
+    }
+
+    function getSeriesNeighbors(comicId) {
+      const current = allComics.find(c => c.id === comicId);
+      if (!current) return { prev: null, next: null };
+
+      const key = normalizeSeriesKey(current.seriesTitle);
+      const siblings = allComics
+        .filter(c => normalizeSeriesKey(c.seriesTitle) === key)
+        .sort(compareSeriesIssues);
+
+      const idx = siblings.findIndex(c => c.id === comicId);
+      if (idx === -1) return { prev: null, next: null };
+
+      return {
+        prev: idx > 0 ? siblings[idx - 1] : null,
+        next: idx < siblings.length - 1 ? siblings[idx + 1] : null
+      };
+    }
+
+    function updateIssueNavigation(comicId) {
+      const { prev, next } = getSeriesNeighbors(comicId);
+      prevIssueBtn.disabled = !prev;
+      nextIssueBtn.disabled = !next;
+      prevIssueBtn.dataset.targetId = prev ? String(prev.id) : "";
+      nextIssueBtn.dataset.targetId = next ? String(next.id) : "";
+      prevIssueBtn.title = prev ? formatComicHeading(prev) : "No previous issue";
+      nextIssueBtn.title = next ? formatComicHeading(next) : "No next issue";
+    }
+
     function formatComicHeading(c) {
       const tag = c.issueNumber != null
         ? `#${String(c.issueNumber).padStart(3, "0")}`
@@ -547,32 +612,45 @@
     }
 
     function getReadStatus(comic) {
-        const last = comic.lastReadPage ?? 0;
-        const total = comic.pageCount ?? null;
+      const last = comic.lastReadPage ?? 0;
+      const total = comic.pageCount ?? comic.totalPages ?? null;
 
+      if (comic.isRead) {
+        return { label: "Read", state: "read", detail: total ? `${total}/${total} pages` : "Completed" };
+      }
+
+      if (total != null && total > 0) {
         const isRead =
-            total != null &&
-            total > 0 &&
-            (last >= total - 1 || (total > 2 && total % 2 === 1 && last >= total - 2));
-
+          last >= total - 1 || (total > 2 && total % 2 === 1 && last >= total - 2);
         if (isRead) {
-            return { label: "Read", state: "read", detail: `${total}/${total} pages` };
+          return { label: "Read", state: "read", detail: `${total}/${total} pages` };
         }
         if (last > 0) {
-            const currentDisplay = total != null ? Math.min(last + 1, total) : last + 1;
-            const detail = total != null ? `Page ${currentDisplay}/${total}` : `Page ${currentDisplay}`;
-            return { label: "In Progress", state: "progress", detail };
+          const currentDisplay = Math.min(last + 1, total);
+          return { label: "In Progress", state: "progress", detail: `Page ${currentDisplay}/${total}` };
         }
         return { label: "Unread", state: "unread", detail: "Unread" };
+      }
+
+      if (last > 0) {
+        return { label: "In Progress", state: "progress", detail: `Page ${last + 1}` };
+      }
+      return { label: "Unread", state: "unread", detail: "Unread" };
     }
 
     async function loadLibrary() {
+      const previousPublisher = pubEl.value;
+      const previousWeek = selectedWeek;
+
       const res = await fetch("/api/comics");
       allComics = await res.json();
 
       const publishers = [...new Set(allComics.map(c => c.publisher).filter(Boolean))].sort();
       pubEl.innerHTML = '<option value="">All Publishers</option>' +
         publishers.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+      if (previousPublisher && publishers.includes(previousPublisher)) {
+        pubEl.value = previousPublisher;
+      }
 
       const weekSet = new Map();
       for (const c of allComics) {
@@ -588,11 +666,29 @@
         availableWeeks.map(w => `<option value="${escapeHtml(w.raw)}">${escapeHtml(w.raw)}</option>`).join("");
 
       if (availableWeeks.length > 0) {
-        selectedWeek = pickDefaultWeek();
+        const stillExists = previousWeek && availableWeeks.some(w => w.raw === previousWeek);
+        selectedWeek = stillExists ? previousWeek : pickDefaultWeek();
         weekSelectEl.value = selectedWeek ?? "";
+      } else {
+        selectedWeek = null;
       }
 
       render();
+    }
+
+    async function rescanLibrary() {
+      rescanBtn.disabled = true;
+      const originalText = rescanBtn.textContent;
+      rescanBtn.textContent = "Scanning...";
+      try {
+        const res = await fetch("/api/comics/rescan", { method: "POST" });
+        if (res.ok) {
+          await loadLibrary();
+        }
+      } finally {
+        rescanBtn.disabled = false;
+        rescanBtn.textContent = originalText;
+      }
     }
 
     function pickDefaultWeek() {
@@ -652,12 +748,14 @@
       const q = searchEl.value.trim().toLowerCase();
       const pub = pubEl.value;
       const fmt = fmtEl.value;
+      const statusFilter = statusEl.value;
       const shelf = shelfEl.value;
 
       return allComics.filter(c => {
         if (currentView === "week" && selectedWeek && c.releaseWeek !== selectedWeek) return false;
         if (pub && c.publisher !== pub) return false;
         if (!matchesFormatFilter(c.format, fmt)) return false;
+        if (statusFilter && getReadStatus(c).state !== statusFilter) return false;
         if (shelf === "standalone" && !c.isStandalone) return false;
         if (shelf === "sequential" && !isSequentialVolume(c)) return false;
 
@@ -686,12 +784,7 @@
 
       const groups = [...map.values()].sort((a, b) => a.seriesTitle.localeCompare(b.seriesTitle));
       for (const g of groups) {
-        g.items.sort((a, b) =>
-          (a.volumeNumber ?? 999999) - (b.volumeNumber ?? 999999) ||
-          (a.issueNumber ?? 999999) - (b.issueNumber ?? 999999) ||
-          (a.year ?? 0) - (b.year ?? 0) ||
-          a.fileName.localeCompare(b.fileName)
-        );
+        g.items.sort(compareSeriesIssues);
       }
       return groups;
     }
@@ -807,7 +900,9 @@
       if (fb) {
         fb.style.transform = zoomScale === 1.0 ? "" : `scale(${zoomScale})`;
       }
-      zoomLabelEl.textContent = `${Math.round(zoomScale * 100)}%`;
+      zoomLabelEl.textContent = pageOffset > 0
+        ? `${Math.round(zoomScale * 100)}% (+${pageOffset})`
+        : `${Math.round(zoomScale * 100)}%`;
 
       if (zoomScale === 1.0) {
         stageEl.scrollTop = 0;
@@ -882,6 +977,7 @@
         height,
         size: "fixed",
         showCover: true,
+        showPageCorners: false,
         drawShadow: false,
         maxShadowOpacity: 0,
         flippingTime: 550,
@@ -915,22 +1011,30 @@
         const total = pageSrcs.length;
         const isFinalOddSpread = total > 2 && total % 2 === 1 && e.data >= total - 2;
         const effectiveIndex = isFinalOddSpread ? total - 1 : e.data;
+        const completed = effectiveIndex >= total - 1;
 
         updatePageIndicator(effectiveIndex, total);
-        saveReadingProgress(activeComicId, effectiveIndex);
+        saveReadingProgress(activeComicId, effectiveIndex, activePageCount, completed);
       });
     }
 
     async function openReader(comicId) {
+      pageOffset = 0;
       const infoRes = await fetch(`/api/comics/${comicId}/info`);
       if (!infoRes.ok) return;
       const info = await infoRes.json();
 
       const localComic = allComics.find(c => c.id === comicId);
-      if (localComic) localComic.pageCount = info.pageCount;
+      if (localComic) {
+        localComic.pageCount = info.pageCount;
+        localComic.isRead = info.isRead || localComic.isRead;
+      }
 
+      activePageCount = info.pageCount;
       setZoom(1.0);
       activeComicId = comicId;
+      updateIssueNavigation(comicId);
+
       readerTitleEl.textContent = info.issueNumber != null
         ? `${info.seriesTitle} #${String(info.issueNumber).padStart(3, "0")}`
         : info.seriesTitle;
@@ -939,7 +1043,7 @@
       modalEl.classList.add("open");
 
       preparedPageSrcs = await buildReaderPages(comicId, info.pageCount);
-      mountFlipbook(preparedPageSrcs, info.lastReadPage ?? 0);
+      mountFlipbook(getShiftedPages(preparedPageSrcs, pageOffset), info.lastReadPage ?? 0);
     }
 
     function downloadComic(event, comicId) {
@@ -948,20 +1052,26 @@
       window.location.href = `/api/comics/${comicId}/download`;
     }
 
-    function saveReadingProgress(comicId, pageIndex) {
+    function saveReadingProgress(comicId, pageIndex, pageCount = null, isRead = false) {
       if (comicId == null || pageIndex < 0) return;
       const localComic = allComics.find(c => c.id === comicId);
-      if (localComic) localComic.lastReadPage = pageIndex;
+      if (localComic) {
+        localComic.lastReadPage = pageIndex;
+        if (pageCount != null) localComic.pageCount = pageCount;
+        if (isRead) localComic.isRead = true;
+      }
 
       fetch(`/api/comics/${comicId}/progress`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pageIndex }),
+        body: JSON.stringify({ pageIndex, pageCount, isRead }),
         keepalive: true
       }).catch(() => {});
     }
 
     function closeReader() {
+      pageOffset = 0;
+      activePageCount = null;
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
       }
@@ -975,6 +1085,8 @@
       stageEl.replaceChildren(freshHost);
       preparedPageSrcs = [];
       activeComicId = null;
+      prevIssueBtn.disabled = true;
+      nextIssueBtn.disabled = true;
       modalEl.classList.remove("open");
       render();
     }
@@ -1000,6 +1112,33 @@
         .replaceAll('"', "&quot;");
     }
 
+    function getShiftedPages(srcs, offset) {
+      if (!srcs || srcs.length <= 1 || offset === 0) return [...srcs];
+      const norm = ((offset % srcs.length) + srcs.length) % srcs.length;
+      return [...srcs.slice(norm), ...srcs.slice(0, norm)];
+    }
+
+    document.getElementById("shift-pages-btn").addEventListener("click", () => {
+      if (!activeComicId || preparedPageSrcs.length <= 1) return;
+      pageOffset = (pageOffset + 1) % preparedPageSrcs.length;
+      const currentIdx = pageFlip?.getCurrentPageIndex?.() ?? 0;
+      const shifted = getShiftedPages(preparedPageSrcs, pageOffset);
+      mountFlipbook(shifted, currentIdx);
+      setZoom(zoomScale);
+    });
+
+    prevIssueBtn.addEventListener("click", () => {
+      const targetId = Number(prevIssueBtn.dataset.targetId);
+      if (targetId) openReader(targetId);
+    });
+
+    nextIssueBtn.addEventListener("click", () => {
+      const targetId = Number(nextIssueBtn.dataset.targetId);
+      if (targetId) openReader(targetId);
+    });
+
+    rescanBtn.addEventListener("click", rescanLibrary);
+
     document.getElementById("tab-all").addEventListener("click", () => setView("all"));
     document.getElementById("tab-series").addEventListener("click", () => setView("series"));
     document.getElementById("tab-week").addEventListener("click", () => setView("week"));
@@ -1016,6 +1155,7 @@
     searchEl.addEventListener("input", render);
     pubEl.addEventListener("change", render);
     fmtEl.addEventListener("change", render);
+    statusEl.addEventListener("change", render);
     shelfEl.addEventListener("change", render);
 
     document.getElementById("zoom-in-btn").addEventListener("click", () => setZoom(zoomScale + 0.25));
@@ -1061,15 +1201,15 @@
     document.getElementById("prev-page-btn").addEventListener("click", () => pageFlip?.flipPrev("top"));
     document.getElementById("next-page-btn").addEventListener("click", () => pageFlip?.flipNext("top"));
     document.getElementById("download-comic-btn").addEventListener("click", () => {
-        if (!activeComicId) return;
-        window.location.href = `/api/comics/${activeComicId}/download`;
+      if (!activeComicId) return;
+      window.location.href = `/api/comics/${activeComicId}/download`;
     });
 
     document.addEventListener("fullscreenchange", () => {
       fullscreenBtn.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen";
       if (activeComicId && preparedPageSrcs.length > 0) {
         const currentPage = pageFlip?.getCurrentPageIndex?.() ?? 0;
-        setTimeout(() => mountFlipbook(preparedPageSrcs, currentPage), 60);
+        setTimeout(() => mountFlipbook(getShiftedPages(preparedPageSrcs, pageOffset), currentPage), 60);
       }
     });
 

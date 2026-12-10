@@ -14,10 +14,10 @@ pipeline {
             steps {
                 echo 'Preparing ComicShelf for Docker'
                 sh '''
+                    rm -rf ci-runtime
                     mkdir -p ci-runtime
-                    cp ci-source/Dockerfile ci-runtime/
-                    cp ci-source/docker-compose.yml ci-runtime/
-                    [ -f ci-source/.dockerignore ] && cp ci-source/.dockerignore ci-runtime/ || true
+                    cp -r ci-source/. ci-runtime/
+                    rm -rf ci-runtime/.git
                 '''
             }
         }

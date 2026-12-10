@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 COPY ["ComicShelf.csproj", "./"]
-RUN dotnet restore "ComicShelf.csproj"
+RUN dotnet restore "ComicShelf.csproj" --disable-parallel
 COPY . .
 RUN dotnet publish "ComicShelf.csproj" -c Release -o /app/publish /p:UseAppHost=false
 

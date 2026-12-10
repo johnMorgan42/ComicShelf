@@ -24,8 +24,10 @@ pipeline {
         stage('Build') {
             steps {
                 dir('ci-runtime') {
-                    sh 'docker compose down --remove-orphans || true'
-                    sh 'COMPOSE_DOCKER_CLI_BUILD=0 DOCKER_BUILDKIT=0 docker compose build comicshelf'
+                    export DOCKER_BUILDKIT=0
+                    export COMPOSE_DOCKER_CLI_BUILD=0
+                    docker compose down --remove-orphans || true
+                    docker compose build comicshelf
                 }
             }
         }

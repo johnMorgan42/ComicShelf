@@ -1,0 +1,12 @@
+services:
+  comicshelf:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8080"
+    volumes:
+      - comicshelf_data:/app/data
+
+volumes:
+  comicshelf_data:

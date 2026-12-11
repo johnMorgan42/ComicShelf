@@ -1,11 +1,11 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
-COPY ["ComicShelf.csproj", "./"]
-RUN dotnet restore "ComicShelf.csproj" --disable-parallel
+COPY ComicShelf.csproj ./
+RUN dotnet restore ComicShelf.csproj
 COPY . .
-RUN dotnet publish "ComicShelf.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish ComicShelf.csproj -c Release -o /app/publish /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080

@@ -1,0 +1,1068 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>UglyToad.PdfPig.Rendering.Skia</name>
+    </assembly>
+    <members>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.Helpers.ParametricShadingTexture">
+            <summary>
+            Builds and samples a 1-D parametric colour lookup table for function-based mesh shadings
+            (Type 6 Coons / Type 7 Tensor patches with a Function present).
+            <para>
+            When a Function is present the per-vertex stream carries a single parametric value
+            <c>t</c>; the final colour is <c>ColorSpace.GetSKColor(Function.Eval(t))</c>, a mapping
+            that depends only on <c>t</c> and is therefore identical for every patch and every texel
+            of a given shading. This type pre-evaluates that mapping once into a LUT so the per-texel
+            patch-texture fill becomes a bilinear blend plus a table lookup instead of a Function
+            evaluation and colour-space conversion per texel.
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.ParametricShadingTexture.PackRgba(SkiaSharp.SKColor)">
+            <summary>
+            Packs an <see cref="T:SkiaSharp.SKColor"/> into a little-endian <see cref="T:System.UInt32"/> whose bytes are,
+            in ascending memory order, R, G, B, A — matching an <see cref="F:SkiaSharp.SKColorType.Rgba8888"/>
+            pixel so the packed value can be written straight into the bitmap backing buffer.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.ParametricShadingTexture.IndexOf(System.Double,System.Double,System.Double,System.Int32)">
+            <summary>
+            Maps a parametric value <paramref name="t"/> within <c>[<paramref name="lo"/>, <paramref name="hi"/>]</c>
+            to the nearest LUT index in <c>[0, <paramref name="n"/> - 1]</c>.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.ParametricShadingTexture.BuildLut(System.Func{System.Double,SkiaSharp.SKColor},System.Double,System.Double,System.Span{System.UInt32})">
+            <summary>
+            Fills <paramref name="lut"/> with <c><paramref name="lut"/>.Length</c> packed-RGBA colour
+            entries sampled uniformly across <c>[<paramref name="lo"/>, <paramref name="hi"/>]</c>,
+            evaluating <paramref name="eval"/> once per entry.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.ParametricShadingTexture.Fill(System.Span{System.Byte},System.Int32,System.Double,System.Double,System.Double,System.Double,System.ReadOnlySpan{System.UInt32},System.Double,System.Double)">
+            <summary>
+            Fills a <paramref name="texSize"/>² <see cref="F:SkiaSharp.SKColorType.Rgba8888"/> pixel buffer by
+            bilinearly interpolating the four corner parametric values across the (u, v) unit square
+            and looking the result up in <paramref name="lut"/>. Corner index convention matches the
+            patch tessellators: [0] = (0,0), [1] = (1,0), [2] = (1,1), [3] = (0,1).
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaExtensions.DrawShapedText(SkiaSharp.SKCanvas,SkiaSharp.HarfBuzz.SKShaper,System.String,SkiaSharp.SKFont,SkiaSharp.SKPaint,System.Boolean)">
+            <summary>
+            Draw a shaped glyph run for the fallback (non-vector) text path. Horizontal text uses the
+            default shaper; vertical text is shaped top-to-bottom (see <see cref="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaExtensions.ShapeVertical(SkiaSharp.HarfBuzz.SKShaper,System.String,SkiaSharp.SKFont)"/>) so
+            HarfBuzz substitutes the vertical presentation forms.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaExtensions.ShapeVertical(SkiaSharp.HarfBuzz.SKShaper,System.String,SkiaSharp.SKFont)">
+            <summary>
+            Shape <paramref name="text"/> for vertical writing mode, returning the vertical
+            presentation-form glyphs positioned with the horizontal layout.
+            <para>
+            Setting the buffer direction top-to-bottom makes HarfBuzz apply its default 'vert' feature,
+            substituting the vertical presentation forms (rotated brackets, repositioned punctuation, the
+            prolonged-sound mark, ...). We take only the substituted glyph ids from that pass and keep the
+            <em>horizontal</em> glyph positions: PdfPig already places the pen for vertical writing using
+            the font's position vector (W2/DW2), so HarfBuzz's vertical positions — which add the fallback
+            font's own vertical-origin offset on top — would shift every glyph off its bounding box. For
+            the single glyph PdfPig renders per character code the horizontal position is simply the origin.
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaExtensions.GetSKColor(UglyToad.PdfPig.Graphics.Colors.ColorSpaceDetails,System.ReadOnlySpan{System.Double},System.Double)">
+            <summary>
+            Converts colour-space components into an <see cref="T:SkiaSharp.SKColor"/>, bypassing the per-call <see cref="T:UglyToad.PdfPig.Graphics.Colors.IColor"/> allocation.
+            <para>
+            Fast paths (allocation-free): DeviceRgb, DeviceGray and DeviceCmyk.
+            </para>
+            Anything else through <see cref="M:UglyToad.PdfPig.Graphics.Colors.ColorSpaceDetails.GetColor(System.ReadOnlySpan{System.Double})"/> + <see cref="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaExtensions.ToSKColor(UglyToad.PdfPig.Graphics.Colors.IColor,System.Double)"/>
+            path so colour spaces whose <c>GetColor</c> returns a <see cref="T:UglyToad.PdfPig.Graphics.Colors.CMYKColor"/> still hit
+            the same RGB approximation.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaFontCache.NotoFont">
+            <summary>
+            The "Noto" families are tried first. They're purpose-built as the universal "no tofu" fallback
+            and are present across the Linux/macOS runners, so the choice is both good quality and consistent.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaFontCache.MatchCharacterByEnumeration(System.Int32,SkiaSharp.SKFontStyle)">
+            <summary>
+            Last-resort fallback used when <see cref="M:SkiaSharp.SKFontManager.MatchCharacter(System.Int32)"/> cannot supply a
+            typeface for <paramref name="codepoint"/> (e.g. the NoDependencies native build). Scans the
+            installed font families and returns the first whose typeface contains the glyph, or <c>null</c>
+            if none can render it. The Noto fonts are prioritised. Within each pass families are visited in
+            stable ordinal order so the result is deterministic across runs and architectures.
+            Must be called under <see cref="F:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaFontCache.FontManagerLock"/>.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaFontCache.BeginUse">
+            <summary>
+            Marks the start of a page render so <see cref="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaFontCache.Dispose"/> waits for it to finish instead
+            of freeing native typefaces/paths/pictures that are still being drawn with. Dispose the
+            returned scope when the render completes (see SkiaPageFactory.ProcessPage).
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaFontCache.UsageScope">
+            <summary>
+            Marks the end of a page render started with <see cref="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaFontCache.BeginUse"/> when disposed.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaFontCache.GetOrBuildType3Glyph(UglyToad.PdfPig.PdfFonts.IType3Font,System.Int32,UglyToad.PdfPig.Rendering.Skia.Helpers.Type3BuildContext)">
+            <summary>
+            Retrieve (or build on first encounter) the cached representation of a Type 3 glyph.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaFontCache.CanCacheAsVector(System.Collections.Generic.IReadOnlyList{UglyToad.PdfPig.Graphics.Operations.IGraphicsStateOperation})">
+            <summary>
+            A CharProc is cacheable as a pure-vector <see cref="T:SkiaSharp.SKPath"/> only when:
+            <list type="bullet">
+            <item>The first marker is <c>d1</c> (uncoloured stencil — colour-setting ops are
+            spec-ignored, so the current text colour drives painting at draw time).</item>
+            <item>No <c>InvokeNamedXObject</c> (Do) or <c>BeginInlineImage</c> (BI/ID/EI) appears
+            — those produce raster output that can't be replayed as a path.</item>
+            <item>No stroking paint operator (<c>S s B B* b b*</c>) appears. The vector path is
+            replayed as a single fill governed by the text rendering mode, so it cannot reproduce
+            a stroke's line width, dash pattern, cap/join or stroking colour. A d1 stencil is
+            allowed to stroke (only colour is inherited, not the other stroke parameters), so such
+            glyphs must run their real operators via the picture path to look correct.</item>
+            </list>
+            Anything else (d0 coloured glyphs, bitmaps, stroked stencils, missing marker) falls into
+            the picture path.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaFontCache.ExtractVectorPath(System.Collections.Generic.IReadOnlyList{UglyToad.PdfPig.Graphics.Operations.IGraphicsStateOperation})">
+            <summary>
+            Walk the operations once and translate path-construction operators into the returned
+            <see cref="T:SkiaSharp.SKPath"/>. Painting, clipping, colour, and width ops are ignored — for a d1
+            stencil they don't influence the cacheable geometry. Transform ops (<c>cm</c>) and the
+            save/restore stack (<c>q</c>/<c>Q</c>) ARE honoured: a CharProc routinely establishes a
+            glyph-internal scale (e.g. <c>0.01 0 0 0.01 0 0 cm</c>) before drawing, so every point
+            must be mapped through the CharProc's own CTM. Ignoring it would render the glyph at the
+            raw drawing coordinates — orders of magnitude too large. The path is returned in glyph
+            space (the CharProc's internal CTM baked in, but pre-fontMatrix); callers apply
+            <c>fontMatrix × renderingMatrix × textMatrix</c> via the canvas CTM at draw time.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaImageExtensions">
+            <summary>
+            SkiaSharp image extensions.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaImageExtensions.ImageAlphaType.Opaque">
+            <summary>
+            no mask, alpha is always 0xFF.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaImageExtensions.ImageAlphaType.Mask">
+            <summary>
+            mask SKBitmap, alpha = maskSpan[pixelIndex] (PDF SMask).
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaImageExtensions.ImageAlphaType.MaskInv">
+            <summary>
+            mask SKBitmap with inverted bytes (mask is itself an
+            image-mask stencil — see MOZILLA-LINK-3264-0.pdf etc.).
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaImageExtensions.ImageAlphaType.ColourKey">
+            <summary>
+            /Mask array range test on the RGB triple.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaImageExtensions.CompositeMaskImage(SkiaSharp.SKBitmap,SkiaSharp.SKBitmap,System.Boolean,SkiaSharp.SKSamplingOptions,SkiaSharp.SKSamplingOptions)">
+            <summary>
+            Composites a separate mask image (a <c>/SMask</c> soft mask or a <c>/Mask</c> stencil) onto
+            the generated colour bitmap. The two images may have different resolutions; per the PDF
+            specification each is sampled independently over the same unit square. We therefore
+            composite at the higher of the two resolutions - upscaling the colour when necessary - so a
+            high-resolution mask is never collapsed onto a tiny base colour image (which would discard
+            all of its detail and leave a flat block of colour).
+            </summary>
+            <param name="colour">The opaque colour bitmap (RGBA, <see cref="F:SkiaSharp.SKAlphaType.Unpremul"/>). Disposed if replaced.</param>
+            <param name="mask">The mask bitmap (single byte per pixel: <c>Gray8</c> for an SMask, <c>Alpha8</c> for a stencil).</param>
+            <param name="invertMask">When <see langword="true"/> the mask byte is inverted (stencil image masks).</param>
+            <param name="colourSampling">Sampling used when upscaling the colour bitmap.</param>
+            <param name="maskSampling">Sampling used when resizing the mask bitmap.</param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.Helpers.SkiaImageExtensions.GetSKBitmap(UglyToad.PdfPig.Content.IPdfImage,UglyToad.PdfPig.Logging.ILog)">
+            <summary>
+            Converts the specified <see cref="T:UglyToad.PdfPig.Content.IPdfImage"/> to an <see cref="T:SkiaSharp.SKBitmap"/> instance.
+            </summary>
+            <param name="pdfImage">The PDF image to convert.</param>
+            <param name="log"></param>
+            <returns>
+            An <see cref="T:SkiaSharp.SKBitmap"/> representation of the provided <paramref name="pdfImage"/>.
+            If the conversion fails, a fallback mechanism is used to create the image from raw bytes.
+            </returns>
+            <exception cref="T:System.ArgumentNullException">Thrown if <paramref name="pdfImage"/> is <c>null</c>.</exception>
+            <remarks>
+            This method attempts to generate an <see cref="T:SkiaSharp.SKBitmap"/> using the image's data and color space.
+            If the generation fails, it falls back to creating the image using encoded or raw byte data.
+            </remarks>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.Helpers.Type3CachedGlyph">
+            <summary>
+            Cached representation of a Type 3 glyph. One of <see cref="T:UglyToad.PdfPig.Rendering.Skia.Helpers.Type3VectorGlyph"/>,
+            <see cref="T:UglyToad.PdfPig.Rendering.Skia.Helpers.Type3PictureGlyph"/>, or <see cref="T:UglyToad.PdfPig.Rendering.Skia.Helpers.Type3MissingGlyph"/>.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.Helpers.Type3VectorGlyph">
+            <summary>
+            A d1 (uncoloured / stencil) Type 3 glyph whose CharProc contains only path-construction
+            operators. The geometry is cached; current text colour is applied at draw time by routing
+            through <c>ShowVectorFontGlyph</c>.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.Helpers.Type3PictureGlyph">
+            <summary>
+            A d0 (coloured) or bitmap-bearing Type 3 glyph. The CharProc was recorded into an
+            <see cref="T:SkiaSharp.SKPicture"/> with all paints baked in; current text colour is irrelevant.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.Helpers.Type3MissingGlyph">
+            <summary>
+            Sentinel for character codes whose CharProc could not be resolved on the font.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.Helpers.Type3BuildContext">
+            <summary>
+            Inputs the Type 3 cache build path needs from the calling <c>SkiaStreamProcessor</c>.
+            The <see cref="P:UglyToad.PdfPig.Rendering.Skia.Helpers.Type3BuildContext.RecordPicture"/> callback exists because recording must drive the live
+            stream processor (it understands every PDF operator) against a swapped canvas.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.PageSizeFactory._parsingOptions">
+            <summary>
+            The parsing options.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.PageSizeFactory._pdfScanner">
+            <summary>
+            The Pdf token scanner.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PageSizeFactory.#ctor(UglyToad.PdfPig.Tokenization.Scanner.IPdfTokenScanner,UglyToad.PdfPig.Content.IResourceStore,UglyToad.PdfPig.Filters.ILookupFilterProvider,UglyToad.PdfPig.Parser.IPageContentParser,UglyToad.PdfPig.ParsingOptions)">
+            <summary>
+            Create a <see cref="T:UglyToad.PdfPig.Content.BasePageFactory`1"/>.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PageSizeFactory.Create(System.Int32,UglyToad.PdfPig.Tokens.DictionaryToken,UglyToad.PdfPig.Content.PageTreeMembers,UglyToad.PdfPig.Outline.Destinations.NamedDestinations)">
+            <inheritdoc/>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PageSizeFactory.GetCropBox(UglyToad.PdfPig.Tokens.DictionaryToken,UglyToad.PdfPig.Content.PageTreeMembers,UglyToad.PdfPig.Content.MediaBox)">
+            <summary>
+            Get the crop box.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PageSizeFactory.GetMediaBox(System.Int32,UglyToad.PdfPig.Tokens.DictionaryToken,UglyToad.PdfPig.Content.PageTreeMembers)">
+            <summary>
+            Get the media box.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.PatternAwareColorSpaceContext">
+            <summary>
+            Wraps an <see cref="T:UglyToad.PdfPig.Graphics.IColorSpaceContext"/> to capture the operand colour components
+            supplied alongside a pattern name in <c>SCN</c>/<c>scn</c> operations. PdfPig's default
+            context drops these operands; uncoloured tiling patterns need them to compute the
+            underlying-space colour to paint with.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.PdfPageSize">
+            <summary>
+            Page size information for a PDF page, including the page number, height, and width.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Rendering.Skia.PdfPageSize.PageNumber">
+            <summary>
+            Page number, starting from 1.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Rendering.Skia.PdfPageSize.Height">
+            <summary>
+            Page height, as defined in the document, in points (1/72 inch).
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Rendering.Skia.PdfPageSize.Width">
+            <summary>
+            Page width, as defined in the document, in points (1/72 inch).
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.PdfPigExtensions">
+            <summary>
+            Extension methods for PdfPig.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PdfPigExtensions.AddSkiaPageFactory(UglyToad.PdfPig.PdfDocument)">
+            <summary>
+            Add the Skia page and the page size` factories.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PdfPigExtensions.GetPageSize(UglyToad.PdfPig.PdfDocument,System.Int32)">
+            <summary>
+            Get the page size as defined in the document.
+            <para>Lightweight alternative to <see cref="M:UglyToad.PdfPig.PdfDocument.GetPage(System.Int32)"/> to get the page size.</para>
+            </summary>
+            <param name="document">The pdf document.</param>
+            <param name="pageNumber">The number of the page to return, this starts from 1.</param>
+            <returns></returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PdfPigExtensions.GetPageAsSKPicture(UglyToad.PdfPig.PdfDocument,System.Int32)">
+            <summary>
+            Get the pdf page as a <see cref="T:SkiaSharp.SKPicture"/>.
+            <para>Do not relly on <see cref="P:SkiaSharp.SKPicture.CullRect"/> to get the page size. Use <see cref="M:UglyToad.PdfPig.Rendering.Skia.PdfPigExtensions.GetPageSize(UglyToad.PdfPig.PdfDocument,System.Int32)"/> instead.</para>
+            </summary>
+            <param name="document">The pdf document.</param>
+            <param name="pageNumber">The number of the page to return, this starts from 1.</param>
+            <returns>The <see cref="T:SkiaSharp.SKPicture"/>.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PdfPigExtensions.GetPageAsSKPicture(UglyToad.PdfPig.PdfDocument,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Get the pdf page as a <see cref="T:SkiaSharp.SKPicture"/>, observing a <see cref="T:System.Threading.CancellationToken"/>.
+            <para>The token is checked every 100 content-stream operator (top-level page stream,
+            form XObjects, soft masks, tiling patterns) and will surface an
+            <see cref="T:System.OperationCanceledException"/> from the rendering loop.</para>
+            </summary>
+            <remarks>
+            <para>
+            This method is <b>synchronous</b>, despite accepting a <see cref="T:System.Threading.CancellationToken"/>.
+            It does not return a <see cref="T:System.Threading.Tasks.Task"/> and it blocks the
+            calling thread for the entire duration of the render. The token does not make the
+            call asynchronous — it only provides a way to interrupt the rendering loop in-flight.
+            </para>
+            <para>
+            This method is <b>not thread-safe</b> with respect to a single <see cref="T:UglyToad.PdfPig.PdfDocument"/>.
+            PdfPig's page factories share document-scoped state (token scanner, resource store,
+            font cache, cross-reference table), and rendering mutates per-document graphics state.
+            You must <b>not</b> render two pages of the same document in parallel, even from
+            different threads, even with different cancellation tokens. Doing so will produce
+            undefined behaviour ranging from corrupted output to access violations. Serialise
+            per-document access with an external lock (e.g. <see cref="T:System.Threading.SemaphoreSlim"/>)
+            if you have multiple concurrent callers. Rendering pages from <i>different</i>
+            <see cref="T:UglyToad.PdfPig.PdfDocument"/> instances in parallel is safe.
+            </para>
+            <para>
+            The cancellation token is propagated to the active rendering pass via an
+            <see cref="T:System.Threading.AsyncLocal`1"/> on <see cref="T:UglyToad.PdfPig.Rendering.Skia.SkiaPageFactory"/>; it
+            flows correctly across <c>await</c> boundaries within a single logical call but is
+            scoped to the in-flight <see cref="M:UglyToad.PdfPig.PdfDocument.GetPage``1(System.Int32)"/> invocation.
+            </para>
+            </remarks>
+            <param name="document">The pdf document.</param>
+            <param name="pageNumber">The number of the page to return, this starts from 1.</param>
+            <param name="cancellationToken">Token to cancel the rendering pass.</param>
+            <returns>The <see cref="T:SkiaSharp.SKPicture"/>.</returns>
+            <exception cref="T:System.OperationCanceledException">
+            Thrown when <paramref name="cancellationToken"/> is signalled while rendering is in progress.
+            </exception>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PdfPigExtensions.GetPageAsSKBitmap(UglyToad.PdfPig.PdfDocument,System.Int32,System.Single,System.Nullable{SkiaSharp.SKColor})">
+            <summary>
+            Get the pdf page as a <see cref="T:SkiaSharp.SKBitmap"/>.
+            </summary>
+            <param name="document">The pdf document.</param>
+            <param name="pageNumber">The number of the page to return, this starts from 1.</param>
+            <param name="scale">The scale factor to use when rendering the page.</param>
+            <param name="clearColor">Optional background color to clear the canvas with before rendering. If null, the canvas is not cleared.</param>
+            <returns>The <see cref="T:SkiaSharp.SKBitmap"/>.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PdfPigExtensions.GetPageAsPng(UglyToad.PdfPig.PdfDocument,System.Int32,System.Single,System.Int32)">
+            <summary>
+            Get the pdf page as a Png stream.
+            </summary>
+            <param name="document">The pdf document.</param>
+            <param name="pageNumber">The number of the page to return, this starts from 1.</param>
+            <param name="scale">The scale factor to use when rendering the page.</param>
+            <param name="quality">The Png quality.</param>
+            <returns>The Png stream.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PdfPigExtensions.EvalWithRangeRemap(UglyToad.PdfPig.Graphics.Colors.Shading,System.ReadOnlySpan{System.Double},System.Span{System.Double})">
+            <summary>
+            Evaluates a shading's colour function(s) and remaps each output linearly from its
+            declared Range to [0,1]. Functions without a Range entry fall back to plain [0,1]
+            clamping, matching Shading.Eval's behaviour. Handles both the
+            "single n-out function" and "n separate 1-out functions" forms allowed by
+            PDF 1.7 §8.7.4.5 for Type 1 / Type 4 / Type 6 / Type 7 shadings.
+            Allocation-free for the common single-function and multi-function fan-out forms.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.PdfPigExtensions.GetSoftMaskBackdrop(UglyToad.PdfPig.Graphics.SoftMask)">
+            <summary>
+            Resolves the back-drop colour used to seed the soft mask offscreen surface for
+            /Luminosity masks. The PDF spec specifies the BC array in the group's colour space;
+            we approximate by component count: 1 = DeviceGray, 3 = DeviceRGB, 4 = DeviceCMYK
+            (converted to RGB so the subsequent <see cref="M:SkiaSharp.SKColorFilter.CreateLumaColor"/>
+            derives the correct luminance). /Alpha masks ignore colour so we keep transparent
+            (alpha 0) as the seed.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.SkiaPageFactory">
+            <summary>
+            The Skia page factory to render pages as images.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaPageFactory.#ctor(UglyToad.PdfPig.Tokenization.Scanner.IPdfTokenScanner,UglyToad.PdfPig.Content.IResourceStore,UglyToad.PdfPig.Filters.ILookupFilterProvider,UglyToad.PdfPig.Parser.IPageContentParser,UglyToad.PdfPig.ParsingOptions)">
+            <summary>
+            <see cref="T:UglyToad.PdfPig.Rendering.Skia.SkiaPageFactory"/> constructor.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaPageFactory.ReplaceDefaultFont(System.String)">
+            <summary>
+            Replace default font with specific from this file path
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaPageFactory.ProcessPage(System.Int32,UglyToad.PdfPig.Tokens.DictionaryToken,UglyToad.PdfPig.Outline.Destinations.NamedDestinations,UglyToad.PdfPig.Content.MediaBox,UglyToad.PdfPig.Content.CropBox,UglyToad.PdfPig.Geometry.UserSpaceUnit,UglyToad.PdfPig.Content.PageRotationDegrees,UglyToad.PdfPig.Core.TransformationMatrix,System.Collections.Generic.IReadOnlyList{UglyToad.PdfPig.Graphics.Operations.IGraphicsStateOperation})">
+            <inheritdoc/>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaPageFactory.Dispose">
+            <inheritdoc />
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.SkiaRenderingFilterProvider">
+            <summary>
+            Skia rendering filter provider to add support for JBIG2 and DCT filters.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.SkiaRenderingFilterProvider.Instance">
+            <summary>
+            The single instance of this provider.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaRenderingFilterProvider.#ctor">
+            <inheritdoc/>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DefaultFieldsHighlightColor">
+            <summary>
+            Default FieldsHighlightColor.
+            TODO - make an option of that
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DefaultRequiredFieldsHighlightColor">
+            <summary>
+            Default Required FieldsHighlightColor.
+            TODO - make an option of that
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.ApplyAnnotationGraphicsState(UglyToad.PdfPig.Annotations.Annotation)">
+            <summary>
+            Applies annotation-specific blend mode and constant opacity (CA) to the current graphics
+            state for annotations rendered from a generated appearance stream.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.SetAppearanceContent(UglyToad.PdfPig.Annotations.Annotation,UglyToad.PdfPig.Tokens.StreamToken)">
+            <summary>
+            Constructs and sets new contents for given appearance stream.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.CreateHelveticaResources">
+            <summary>
+            Resources dictionary exposing the Standard 14 Helvetica font as /F0, used by the text-based icons.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor._softMaskMatrix">
+            <summary>
+            The current transformation matrix at the time the soft mask was activated by the
+            <c>gs</c> operator. The soft mask's transparency group must be rendered using this
+            matrix, not the CTM in effect at the time the mask is consumed.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor._textClipPath">
+            <summary>
+            Glyph outlines accumulated for text rendering modes 4–7 within the current text object
+            (PDF 1.7 §9.3.6). Stored in device pixel space (i.e. with the CTM in effect at the time
+            of each glyph already applied) so the combined path can be re-intersected with the clip
+            at <c>ET</c> regardless of whether <c>cm</c>/<c>q</c>/<c>Q</c> moved the CTM in-between.
+            <c>null</c> when no text object is open.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.BeginMarkedContent(UglyToad.PdfPig.Tokens.NameToken,UglyToad.PdfPig.Tokens.NameToken,UglyToad.PdfPig.Tokens.DictionaryToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.EndMarkedContent">
+            <inheritdoc/>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.AppendGlyphToTextClipPath(SkiaSharp.SKPath)">
+            <summary>
+            Append the given glyph outline (still in the local "pre-canvas-CTM" space — i.e. PDF
+            user-space relative to the matrix in effect when the glyph was emitted) to the text
+            clipping path. The accumulator stores paths in device pixel space so that subsequent
+            <c>cm</c>/<c>q</c>/<c>Q</c> within the same text object don't move the glyph relative
+            to where it was actually drawn.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.BuildType3Picture(System.Collections.Generic.IReadOnlyList{UglyToad.PdfPig.Graphics.Operations.IGraphicsStateOperation},UglyToad.PdfPig.PdfFonts.IType3Font,System.Int32)">
+            <summary>
+            Record a Type 3 CharProc's operations into a self-contained <see cref="T:SkiaSharp.SKPicture"/>.
+            The recording runs the live operator pipeline (so <c>Do</c>, <c>gs</c>, inline images
+            etc. all work) against a temporary recorder canvas. The page canvas is swapped out for
+            the duration of the recording and restored unconditionally in the <c>finally</c>.
+            </summary>
+            <remarks>
+            The recording is in raw glyph space (no fontMatrix applied). Callers apply
+            <c>textMatrix × renderingMatrix × fontMatrix</c> at draw time, matching the matrix
+            composition the un-cached path used.
+            </remarks>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.TryCompatibilityDecompose(System.String)">
+            <summary>
+            Returns the Unicode compatibility (NFKD) decomposition of <paramref name="unicode"/> when it
+            differs from the input, otherwise <c>null</c>. Returns <c>null</c> on malformed input
+            (e.g. unpaired surrogates) so the caller simply skips the fallback rather than throwing.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.TryPaintAtomicFillStroke(UglyToad.PdfPig.Graphics.CurrentGraphicsState,UglyToad.PdfPig.Core.FillingRule)">
+            <summary>
+            Paint a path that is both filled and stroked by a single operator (<c>B</c>, <c>B*</c>,
+            <c>b</c>, <c>b*</c>) as one atomic object when transparency is involved.
+            <para>
+            ISO 32000-2 11.7.4.4: "For the purpose of compositing with the backdrop, the filling and
+            stroking operations performed by a single path-painting operator shall be treated as if
+            they were a single graphic object", i.e. a knockout transparency group. Painting fill then
+            stroke separately instead composites a semi-transparent stroke twice where it overlaps the
+            fill, so the stroke shows a different colour over the fill than over the bare backdrop
+            (visible on self-intersecting paths). Rendering both into one isolated layer and giving the
+            stroke <see cref="F:SkiaSharp.SKBlendMode.Src"/> makes the stroke knock the fill out within the group,
+            so it keeps a single uniform colour everywhere.
+            </para>
+            Returns <see langword="false"/> (leaving the caller to paint sequentially) for the opaque
+            case, where the group is unnecessary, and for pattern colours / active soft masks, which
+            keep their existing handling.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.RenderCoonsPatchShading(UglyToad.PdfPig.Graphics.Colors.CoonsPatchMeshesShading,SkiaSharp.SKMatrix@,SkiaSharp.SKPath)">
+            <summary>
+            Renders a Type 6 Coons-patch mesh.
+            Each patch is bounded by four cubic Bézier curves; the surface S(u,v) blends
+            the boundary curves and corners per PDF 32000-1:2008 §8.7.4.5.6.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.TessellateAndDrawCoonsPatch(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.ReadOnlySpan{SkiaSharp.SKPoint},System.Double[][],System.Double[],SkiaSharp.SKPaint)">
+            <summary>
+            Samples a Coons patch surface on an adaptive (n+1)² UV grid and submits it as a
+            single indexed DrawVertices call. Corner-colour bilinear interpolation matches
+            PDFBox: cornerColors[0..3] correspond to (u,v) = (0,0), (1,0), (1,1), (0,1).
+            <para>
+            The vertex arrays are allocated at exactly (n+1)² per patch — DrawVertices takes
+            the vertex count from Array.Length, so an oversized shared scratch would record
+            stale vertices into the picture. The triangulation itself is the shared cached
+            index buffer (see <see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GetGridTriangleIndices(System.Int32)"/>).
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.SampleCoonsPatchGrid(System.ReadOnlySpan{SkiaSharp.SKPoint},System.Int32,System.Span{SkiaSharp.SKPoint})">
+            <summary>
+            Samples the Coons patch surface S(u,v) on an (n+1)² grid (row-major, index
+            <c>j·(n+1) + i</c>), writing positions into <paramref name="grid"/>. The four boundary
+            curves each depend on only one of u/v, so each is evaluated once per axis
+            (4·(n+1) cubic-Bézier evaluations — a ~17× drop versus evaluating per cell at n = 32) and
+            the per-vertex blend reuses those samples. Shared by the Gouraud
+            (<see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.TessellateAndDrawCoonsPatch(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.ReadOnlySpan{SkiaSharp.SKPoint},System.Double[][],System.Double[],SkiaSharp.SKPaint)"/>) and textured (<see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DrawCoonsPatchTextured(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.ReadOnlySpan{SkiaSharp.SKPoint},System.Double[][],System.UInt32[],System.Double,System.Double)"/>)
+            paths so the surface formula lives in exactly one place.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DrawCoonsPatchTextured(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.ReadOnlySpan{SkiaSharp.SKPoint},System.Double[][],System.UInt32[],System.Double,System.Double)">
+            <summary>
+            Draws a Coons patch via texture mapping: builds a per-pixel-evaluated colour bitmap,
+            triangulates the patch surface with texture coordinates, and lets Skia sample the
+            bitmap at every output pixel. This gives correct step-function / stitched-Type-3
+            rendering that vertex-colour Gouraud cannot.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.CubicBezier(SkiaSharp.SKPoint,SkiaSharp.SKPoint,SkiaSharp.SKPoint,SkiaSharp.SKPoint,System.Single)">
+            <summary>De Casteljau evaluation of a cubic Bézier curve at parameter <paramref name="t"/>.</summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.ShadingEvalBufferSize">
+            <summary>
+            Stack buffer size used for shading-Eval outputs in the hot loops. 32 doubles
+            covers DeviceRGB / DeviceGray / DeviceCMYK / DeviceN cases without touching the heap.
+            <para>Pathological wider colour spaces would need a heap fallback.</para>
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.PatchSubdivisions">
+            <summary>
+            Number of subdivisions per axis used when sampling the patch surface geometry
+            for Coons / Tensor patches. Geometric accuracy only — colour accuracy comes
+            either from per-vertex Gouraud (no-function path) or from texture sampling
+            (function path). 32 keeps the linear-per-cell approximation of cubic surfaces
+            well under one pixel for typical render scales while keeping triangle counts low.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.PatchCellSize">
+            <summary>
+            Target edge length, in pattern-space units, of a single tessellation cell. A patch is
+            subdivided just enough that each cell is roughly this size, so a mesh made of many tiny
+            patches (e.g. a 1.4 K-patch gradient banner) produces a few thousand triangles instead
+            of 1.4 K × 32² ≈ 1.5 M. Without this, large finely-tessellated meshes dominate both
+            render time and the native memory held by the recorded picture.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.PatchTextureSize">
+            <summary>
+            Resolution of the per-patch colour texture used for function-based shadings.
+            512² with nearest-neighbour sampling means each texel maps to ~1 output pixel at
+            typical chart scales — step-function transitions stay pixel-sharp while smooth
+            gradients show no visible texel blockiness.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.PatchTextureLutSize">
+            <summary>
+            Number of entries in the parametric colour LUT used by function-based Coons/Tensor
+            patches. Two per texture texel so a patch whose parametric range spans the full domain
+            across the whole texture still quantises each texel's colour to strictly sub-texel
+            precision — preserving the pixel-sharp step-function transitions the texture path exists
+            to capture. See <see cref="T:UglyToad.PdfPig.Rendering.Skia.Helpers.ParametricShadingTexture"/>.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.PaintShading(UglyToad.PdfPig.Tokens.NameToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.RenderShading(UglyToad.PdfPig.Graphics.Colors.Shading,SkiaSharp.SKMatrix@,System.Boolean,SkiaSharp.SKPath)">
+            <summary>
+            Shared dispatch for the direct `sh` operator (identity transform, non-stroking) and
+            shading patterns (pattern transform, optional stroke, clipped to the painted path).
+            <para>
+            PDF 1.7 §11.6.5.2: a soft mask in the graphics state applies to every painting operation
+            while it is in scope, and `sh` / a shading fill are painting operations like any other.
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.TryClipToShadingBBox(UglyToad.PdfPig.Graphics.Colors.Shading,SkiaSharp.SKMatrix@)">
+            <summary>
+            PDF 1.7 §8.7.4.3: the shading's BBox is a temporary clipping boundary in the shading's
+            target coordinate space, applied on top of the current clipping path. For a Type 2
+            (shading) pattern that space is pattern space, so the rect is pushed through
+            <paramref name="patternTransformMatrix"/> to bring it into canvas input coordinates
+            (identity for the direct `sh` operator, where the BBox is already in user space).
+            Returns <see langword="true"/> when a canvas save/clip was pushed — the caller must
+            then <see cref="M:SkiaSharp.SKCanvas.Restore"/> once its drawing is done.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.PaintShadingBackground(UglyToad.PdfPig.Graphics.Colors.Shading,System.Double,SkiaSharp.SKBlendMode,SkiaSharp.SKPath)">
+            <summary>
+            PDF 1.7 §8.7.4.5.4: when Background is present, paint that colour over the shading
+            object's painted area before drawing the gradient, so that areas the gradient leaves
+            unpainted (Extend=false, or outside a Type 1 Domain rectangle) show the declared
+            Background instead of the page beneath. Callers skip the call when the gradient is
+            guaranteed to cover everything (both Extend flags true).
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DrawShadingShader(SkiaSharp.SKShader,UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.Boolean,SkiaSharp.SKPath,System.Byte)">
+            <summary>
+            Shared epilogue of the axial / radial / function-based shading renderers: fills — or,
+            when <paramref name="isStroke"/> is set, strokes with the current pen state
+            (width / join / cap / dash) — the target with <paramref name="shader"/>.
+            Draws <paramref name="path"/> when given, else paints the whole clip region (`sh`).
+            <paramref name="paintAlpha"/> modulates the shader output (Skia multiplies the shader
+            by the paint's alpha); pass 255 when alpha is already baked into the shader's colours.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.FixIncorrectValues(System.Span{System.Double},System.ReadOnlySpan{System.Double})">
+            <summary>
+            This is very hackish, should never happen.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.MapToDevicePixels(SkiaSharp.SKMatrix@,System.Single,System.Single)">
+            <summary>
+            Maps a vector from shading/pattern space into device pixels and returns its length.
+            The full chain (canvas CTM × pattern transform) is composed so the result reflects
+            the gradient's actual on-screen extent rather than the unit space the coords live in.
+            Used to size the gradient colour-stop table for axial / radial shadings.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GetOrBuildMeshPicture(UglyToad.PdfPig.Graphics.Colors.Shading,SkiaSharp.SKMatrix@,System.Double,SkiaSharp.SKBlendMode,System.Action)">
+            <summary>
+            Returns the cached tessellated mesh picture for <paramref name="shading"/> under
+            <paramref name="transform"/>, <paramref name="alpha"/> and <paramref name="blend"/>,
+            recording it via <paramref name="drawMesh"/> on first use. The picture stores the
+            geometry in pattern space; the caller's canvas transform (and any clip) is applied when
+            it is replayed, so one picture serves every invocation that shares the same transform,
+            alpha and blend mode. Alpha and blend are part of the key because they are baked into the
+            recorded picture (colours, paint blend) and cannot be re-applied at replay time.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DrawCachedMesh(SkiaSharp.SKPicture,SkiaSharp.SKPath)">
+            <summary>
+            Replays a cached mesh picture, optionally clipped to <paramref name="path"/>.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.ComputePatchSubdivisions(System.ReadOnlySpan{SkiaSharp.SKPoint})">
+            <summary>
+            Chooses a per-patch subdivision count proportional to the patch's control-polygon
+            extent, clamped to [1, <see cref="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.PatchSubdivisions"/>]. Small patches collapse to a
+            handful of cells; only patches that genuinely span a large area pay the full 32×32.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.ReadPatchPoints(UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudBitReader@,System.Int32,System.Double,System.Double,System.Double,System.Double,System.Double,SkiaSharp.SKMatrix@,System.Span{SkiaSharp.SKPoint},System.Int32,System.Int32)">
+            <summary>
+            Reads <paramref name="count"/> point records from the bit stream into <paramref name="dest"/> starting
+            at <paramref name="destOffset"/>, applying the Decode array and the pattern transform matrix.
+            Returns false if the stream is truncated mid-record.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.ReadPatchColorsInto(UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudBitReader@,System.Int32,System.Double,System.ReadOnlySpan{System.Double},System.Int32,System.Double[][],System.Int32,System.Int32)">
+            <summary>
+            Reads <paramref name="count"/> corner-colour records from the bit stream into the
+            pre-allocated double[] slots of <paramref name="dest"/> starting at
+            <paramref name="destOffset"/>. The slots are not reassigned — each existing inner
+            array is overwritten in place so the caller can use a two-buffer ring across
+            successive patches without aliasing the previous patch's components.
+            Each colour is stored as the per-vertex stream components (n components if no
+            Function, 1 parametric value otherwise) decoded via the Decode array. Function
+            evaluation is deferred until the patch is tessellated so that the per-pixel
+            function eval can capture non-linear / stitched / step functions correctly.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DecodeComponent(System.Int64,System.Double,System.Double,System.Double)">
+            <summary>
+            Maps a raw integer colour/parameter sample to its decoded value via the linear Decode
+            interpolation <c>lo + (raw / max) · (hi − lo)</c>, shared by every Type 4–7 vertex reader
+            so the formula (and the multiply-by-reciprocal form) lives in exactly one place.
+            <paramref name="invMaxRaw"/> is <c>1 / max</c>, hoisted by the caller out of its read loop.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.MapPointAffine(SkiaSharp.SKMatrix@,System.Single,System.Single)">
+            <summary>
+            Apply an affine matrix to a point without going through the P/Invoke
+            <see cref="M:SkiaSharp.SKMatrix.MapPoint(System.Single,System.Single)"/>. Safe because every matrix we feed
+            the shading pipeline (CTM, pattern transform, shading.Matrix) is constructed from
+            PDF 2D transforms that have no perspective row.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DrawPatchMeshUnclipped(UglyToad.PdfPig.Graphics.Colors.Shading,SkiaSharp.SKMatrix@,System.ReadOnlySpan{System.Byte},System.Int32,System.Int32,System.Int32,System.Double[],System.Boolean)">
+            <summary>
+            Shared stream-reading loop for Type 6 (Coons, 12 boundary points per full patch) and
+            Type 7 (Tensor, 16 control points) meshes. The record layout, the edge-continuation
+            flag rules and the corner-colour bookkeeping are identical for the two types: a
+            continuation patch (flag 1–3) reuses four boundary points and two corner colours of
+            the previous patch, then reads the remaining <c>pointsPerPatch − 4</c> points and
+            2 colours (for Type 7 the four interior control points, indices 12–15, are always
+            new). Only the per-patch tessellation differs, so the loop lives here once and
+            dispatches on <paramref name="isTensor"/>.
+            <para>
+            When a Function is present, the colour is non-linear in the bilinear-interpolated
+            parameter (most visibly: stitched Type-3 functions and Type-2 N=0 step functions).
+            Per-vertex Gouraud interpolation can't represent these correctly inside a cell — a
+            cell straddling a step boundary smears the two output colours together — so the
+            Function path draws each patch with a pre-evaluated colour texture and
+            texture-coordinate mapping, getting per-pixel function output.
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DrawGridTriangles(SkiaSharp.SKPoint[],SkiaSharp.SKColor[],System.Int32,SkiaSharp.SKPaint)">
+            <summary>
+            Submits the (n+1)² colour grid as an indexed triangle list (two triangles per cell)
+            in a single DrawVertices call. The index buffer depends only on <paramref name="n"/>
+            and comes from the shared cache. The vertex arrays must be exactly (n+1)² long:
+            DrawVertices takes the vertex count from Array.Length, so an oversized scratch
+            buffer would copy stale vertices into the recorded picture.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GetGridTriangleIndices(System.Int32)">
+            <summary>
+            Returns the index buffer triangulating an (n+1)×(n+1) vertex grid (row-major, index
+            <c>j·(n+1) + i</c>) into two triangles per cell: cell (i,j) connects vertices at
+            (i, j), (i+1, j), (i, j+1), (i+1, j+1). Winding matches the expanded triangle list
+            this replaces, so rendering is triangle-for-triangle identical.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GetPatchTexCoords(System.Int32)">
+            <summary>
+            Returns the (n+1)² texture-coordinate grid mapping (u,v) ∈ [0,1]² onto the
+            [0, <see cref="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.PatchTextureSize"/>−1]² texel space used by the textured patch path.
+            Identical for every patch at a given subdivision count, hence cached.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.EvaluatePatchColor(UglyToad.PdfPig.Graphics.Colors.Shading,System.Double,System.Double[][],System.Single,System.Single,System.Span{System.Double},System.Span{System.Double})">
+            <summary>
+            Bilinear interpolation of corner colour components followed by Function evaluation
+            (when present) and colour-space conversion. cornerColors index convention:
+            [0] = (u=0, v=0), [1] = (u=1, v=0), [2] = (u=1, v=1), [3] = (u=0, v=1).
+            <para>
+            <paramref name="interpBuffer"/> must have length ≥ cornerColors[0].Length and is
+            overwritten in place. The caller owns it so the per-grid-vertex allocation that
+            would otherwise dominate this hot loop is moved to once-per-patch.
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.BuildParametricColorLut(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.Double,System.Double)">
+            <summary>
+            Builds the shading-global parametric colour LUT for a function-based mesh shading.
+            The Function + colour-space conversion depend only on the single parametric value, so
+            the mapping is identical for every patch and texel — evaluate it once over the domain
+            <c>[<paramref name="domainLo"/>, <paramref name="domainHi"/>]</c> and reuse it.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.BuildPatchTexture(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.Double[][],System.Int32,System.UInt32[],System.Double,System.Double)">
+            <summary>
+            Builds an SKBitmap of size <paramref name="texSize"/>² where each pixel holds the
+            final SKColor for the patch at that (u,v). Each (u,v) pixel applies the bilinear
+            corner-component blend, then the shading Function and colour-space conversion —
+            so step-function and other non-linear outputs are sampled per pixel.
+            <para>
+            Pixel bytes are written directly into the bitmap's backing buffer (Rgba8888,
+            unpremul, 1 byte per channel), avoiding a temporary <c>SKColor[texSize²]</c>
+            staging array. The bilinear blend buffer is allocated once for the whole texture.
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DrawTexturedPatchVertices(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,SkiaSharp.SKBitmap,SkiaSharp.SKPoint[],SkiaSharp.SKPoint[],System.UInt16[])">
+            <summary>
+            Submits the texture-mapped patch grid as an indexed triangle list with a
+            nearest-neighbour bitmap shader. Nearest sampling preserves sharp step-function
+            transitions stored in the colour texture (linear filtering would smear them into a
+            multi-pixel band). <paramref name="positions"/> / <paramref name="texCoords"/> must
+            be exactly (n+1)² long (DrawVertices takes the vertex count from Array.Length);
+            <paramref name="indices"/> comes from <see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GetGridTriangleIndices(System.Int32)"/>.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudBitReader">
+            <summary>
+            Reads a packed bit-stream MSB-first, as required by PDF Type 4–7 shading vertex data.
+            Each vertex record is padded to a whole number of bytes (<see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudBitReader.AlignToByte"/>).
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudBitReader.HasData">
+            <summary>Returns <see langword="true"/> when there is at least one more byte to read.</summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudBitReader.ReadBits(System.Int32)">
+            <summary>
+            Reads <paramref name="count"/> bits and returns them as a non-negative <see cref="T:System.Int64"/>, MSB first.
+            <para>
+            Pulls whole-byte chunks where possible rather than walking one bit at a time —
+            shading streams routinely ask for 8/16/24 bits per field, so the per-bit loop
+            was paying eight loop iterations and eight bounds-checks where one byte read
+            would do. <paramref name="count"/> is bounded by the shading's BitsPerCoordinate
+            (≤ 32 per PDF spec), well under the 63-bit ceiling implied by the shift below.
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudBitReader.AlignToByte">
+            <summary>
+            Advances the read position to the start of the next byte,
+            discarding any remaining bits in the current byte.
+            No-op when already at a byte boundary.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.TryDrawNonRepeatingTilingPattern(SkiaSharp.SKPath,SkiaSharp.SKPicture,SkiaSharp.SKMatrix@,System.Single,System.Single)">
+            <summary>
+            Draws a tiling pattern that does not repeat within the region being filled by rendering
+            its cell picture a single time, clipped to <paramref name="path"/>, at full output
+            resolution. Returns <see langword="false"/> (drawing nothing) when the pattern does
+            repeat across the filled region and must therefore go through the picture shader.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.RenderFunctionBasedShading(UglyToad.PdfPig.Graphics.Colors.FunctionBasedShading,SkiaSharp.SKMatrix@,System.Boolean,SkiaSharp.SKPath)">
+            <summary>
+            see PDFBOX-1869-4.pdf
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudFunctionSubdivisions">
+            <summary>
+            Number of subdivisions per edge applied to each Gouraud triangle when a Function is
+            present, so that piecewise-linear and step Function output is captured visibly.
+            Total sub-triangles per parent = GouraudFunctionSubdivisions².
+            <para>
+            At 128 each sub-cell is ~1–2 output pixels wide on typical Type-4 patches, so
+            vertex-colour Gouraud blending across a step boundary stays within sub-pixel range
+            while curved boundaries (e.g. P.pdf pages 2/3/5 top-right) follow the parametric
+            iso-line smoothly instead of the cell-grid sawtooth a uniform-per-cell approach
+            would produce.
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.RenderFreeFormGouraudShading(UglyToad.PdfPig.Graphics.Colors.FreeFormGouraudShading,SkiaSharp.SKMatrix@,System.Boolean,SkiaSharp.SKPath)">
+            <summary>
+            Renders a Type 4 Free-Form Gouraud-Shaded Triangle Mesh.
+            <para>
+            Parses vertex records from the shading stream (each record: BitsPerFlag flag bits,
+            BitsPerCoordinate x bits, BitsPerCoordinate y bits, BitsPerComponent × n colour bits,
+            padded to a byte boundary), decodes coordinates and colours using the Decode array,
+            builds triangles according to the edge-flag rules (0 = new free triangle; 1 = share
+            edge v[−2]–v[−1]; 2 = share edge v[−3]–v[−1]), and draws them via
+            <see cref="M:SkiaSharp.SKCanvas.DrawVertices(SkiaSharp.SKVertexMode,SkiaSharp.SKPoint[],SkiaSharp.SKColor[],SkiaSharp.SKPaint)"/> for hardware-accelerated Gouraud interpolation.
+            </para>
+            Based on https://github.com/apache/pdfbox/blob/trunk/pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/GouraudShadingContext.java
+            and https://github.com/apache/pdfbox/blob/trunk/pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/TriangleBasedShadingContext.java
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.EmitGouraudTriangle(UglyToad.PdfPig.Graphics.Colors.FreeFormGouraudShading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.Boolean,UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudVertex@,UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudVertex@,UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudVertex@,System.Span{System.Double},SkiaSharp.SKPoint[],SkiaSharp.SKColor[],SkiaSharp.SKPoint[],SkiaSharp.SKColor[],System.Int32@,SkiaSharp.SKPaint)">
+            <summary>
+            Emits one parent Gouraud triangle. When <paramref name="hasFunction"/> is false
+            the three vertices are appended to <paramref name="outPositions"/> / <paramref name="outColors"/>;
+            when the next 3-vertex append would overflow the buffer it is first flushed via
+            DrawVertices (the buffer capacity is a multiple of 3 so this means the buffer is
+            exactly full). When <paramref name="hasFunction"/> is true the triangle is
+            subdivided to capture non-linear function output and the sub-vertex grid is drawn
+            directly via one indexed DrawVertices call (see
+            <see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GetGouraudSubTriangleIndices"/>); the out buffers are not used.
+            </summary>
+            <param name="interpBuffer">
+            Reusable buffer for the barycentric component blend; must have length ≥
+            <c>a.Components.Length</c>. Owned by the caller so the per-sub-vertex allocation
+            doesn't fall inside the n²/2 subdivision loop.
+            </param>
+            <param name="subPts">
+            Sub-vertex grid scratch ((n+1)(n+2)/2 entries). Required when
+            <paramref name="hasFunction"/> is true; may be null otherwise.
+            </param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GetGouraudSubTriangleIndices">
+            <summary>
+            Returns the index buffer stitching the (n+1)(n+2)/2 barycentric sub-vertex grid
+            into n² triangles: for each row i (0..n−1), column j (0..n−1−i):
+              upper-tri: (i,j), (i+1,j), (i,j+1)
+              lower-tri: (i+1,j), (i+1,j+1), (i,j+1) — only when i+j &lt; n−1.
+            Winding matches the expanded triangle list this replaces. The largest vertex index
+            (8 384 at n = 128) fits comfortably in the UInt16 index space.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.FlushGouraudBatch(SkiaSharp.SKPoint[],SkiaSharp.SKColor[],System.Int32,SkiaSharp.SKPaint)">
+            <summary>
+            Submits any unflushed no-function-path triangles to the canvas. Allocates an
+            exact-size temporary array when the batch is partial; passes the full-size buffer
+            through unchanged on the common full-buffer path. Calls with <paramref name="outCount"/>
+            equal to 0 (the function-path resting state) are a no-op.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudVertex">
+            <summary>
+            One vertex of a Type 4 Gouraud triangle: device-space point, raw stream colour
+            components (used when a Function is present and per-sub-vertex evaluation is needed),
+            and the pre-evaluated SKColor used by the no-function fast path.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.RenderLatticeFormGouraudShading(UglyToad.PdfPig.Graphics.Colors.LatticeFormGouraudShading,SkiaSharp.SKMatrix@,SkiaSharp.SKPath)">
+            <summary>
+            Renders a Type 5 Lattice-form Gouraud-shaded triangle mesh.
+            Vertices are arranged in a row-major lattice, <paramref name="VerticesPerRow"/> wide;
+            each pair of adjacent rows is triangulated into 2·(VerticesPerRow − 1) triangles.
+            No edge-flag bits are present in the stream.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.TryReadLatticeRow(UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.GouraudBitReader@,System.ValueTuple{SkiaSharp.SKPoint,SkiaSharp.SKColor}[],System.Int32,System.Int32,System.Double,System.Double,System.ReadOnlySpan{System.Double},System.Int32,System.Double,System.Double,System.Double,System.Double,SkiaSharp.SKMatrix@,UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.Span{System.Double})">
+            <summary>
+            Reads <paramref name="row"/>.Length consecutive vertex records (coordinates +
+            decoded colour, byte-aligned per record) from a Type 5 lattice-form stream into
+            <paramref name="row"/>. Returns false if the stream ends mid-record so the
+            caller can stop without producing a partial row of triangles.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.FillRowPairVertices(System.ValueTuple{SkiaSharp.SKPoint,SkiaSharp.SKColor}[],System.ValueTuple{SkiaSharp.SKPoint,SkiaSharp.SKColor}[],SkiaSharp.SKPoint[],SkiaSharp.SKColor[])">
+            <summary>
+            Copies the row-pair vertices into the flat arrays DrawVertices consumes:
+            <paramref name="rowA"/> at [0, verticesPerRow), <paramref name="rowB"/> at
+            [verticesPerRow, 2·verticesPerRow).
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.BuildRowPairIndices(System.Int32)">
+            <summary>
+            Builds the index buffer triangulating a row pair laid out as in
+            <see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.FillRowPairVertices(System.ValueTuple{SkiaSharp.SKPoint,SkiaSharp.SKColor}[],System.ValueTuple{SkiaSharp.SKPoint,SkiaSharp.SKColor}[],SkiaSharp.SKPoint[],SkiaSharp.SKColor[])"/>: cell c connects rowA[c], rowA[c+1], rowB[c],
+            rowB[c+1] into two triangles, with rowB offset by verticesPerRow in the combined
+            vertex array. Winding matches the expanded triangle list this replaces.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.RenderTensorProductPatchShading(UglyToad.PdfPig.Graphics.Colors.TensorProductPatchMeshesShading,SkiaSharp.SKMatrix@,SkiaSharp.SKPath)">
+            <summary>
+            Renders a Type 7 Tensor-product patch mesh.
+            Each patch is a bicubic Bézier surface defined by 16 control points.
+            The corner colour assignment matches Type 6, so only the boundary geometry differs.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.TessellateAndDrawTensorPatch(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,SkiaSharp.SKPoint[],System.Double[][],System.Double[],SkiaSharp.SKPaint)">
+            <summary>
+            Samples a Tensor-product patch surface on an adaptive (n+1)² UV grid and submits
+            it as a single indexed DrawVertices call. The 4×4 control grid follows the PDFBox
+            layout: rows indexed by v, columns by u. See <see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.TessellateAndDrawCoonsPatch(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.ReadOnlySpan{SkiaSharp.SKPoint},System.Double[][],System.Double[],SkiaSharp.SKPaint)"/>
+            for the exact-size vertex-array rationale.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.SampleTensorPatchGrid(System.ReadOnlySpan{SkiaSharp.SKPoint},System.Int32,System.Span{SkiaSharp.SKPoint})">
+            <summary>
+            Samples the Tensor-product Bézier surface on an (n+1)² grid (row-major, index
+            <c>j·(n+1) + i</c>), writing positions into <paramref name="grid"/>. <paramref name="p"/>
+            is the row-major 4×4 control grid (see <see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.BuildTensorControlGrid(System.ReadOnlySpan{SkiaSharp.SKPoint},System.Span{SkiaSharp.SKPoint})"/>). Bernstein
+            bases are computed once per axis and reused; <see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.EvaluateTensorSurface(System.ReadOnlySpan{SkiaSharp.SKPoint},System.ReadOnlySpan{System.Single},System.ReadOnlySpan{System.Single})"/> does the
+            per-vertex blend. Shared by the Gouraud (<see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.TessellateAndDrawTensorPatch(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,SkiaSharp.SKPoint[],System.Double[][],System.Double[],SkiaSharp.SKPaint)"/>) and
+            textured (<see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DrawTensorPatchTextured(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.ReadOnlySpan{SkiaSharp.SKPoint},System.Double[][],System.UInt32[],System.Double,System.Double)"/>) paths so the surface evaluation lives in
+            exactly one place.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DrawTensorPatchTextured(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.ReadOnlySpan{SkiaSharp.SKPoint},System.Double[][],System.UInt32[],System.Double,System.Double)">
+            <summary>
+            Draws a Tensor-product patch via texture mapping. See <see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DrawCoonsPatchTextured(UglyToad.PdfPig.Graphics.Colors.Shading,UglyToad.PdfPig.Graphics.CurrentGraphicsState,System.ReadOnlySpan{SkiaSharp.SKPoint},System.Double[][],System.UInt32[],System.Double,System.Double)"/>.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.BuildTensorControlGrid(System.ReadOnlySpan{SkiaSharp.SKPoint},System.Span{SkiaSharp.SKPoint})">
+            <summary>
+            Fills the 16-entry row-major 4×4 Tensor control grid in <paramref name="grid"/>
+            from the 16 stream points, per the PDF spec / PDFBox layout (rows indexed by v,
+            columns by u). Caller-owned buffer avoids the per-patch <c>new SKPoint[4,4]</c>
+            allocation that the previous form paid on every patch in the mesh.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.EvaluateTensorSurface(System.ReadOnlySpan{SkiaSharp.SKPoint},System.ReadOnlySpan{System.Single},System.ReadOnlySpan{System.Single})">
+            <summary>
+            Evaluates the Tensor-product Bezier surface using precomputed Bernstein bases.
+            <paramref name="p"/> is the 4×4 control grid stored row-major (16 entries,
+            indexed as row * 4 + col where col is u and row is v).
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.BernsteinCubic(System.Single,System.Span{System.Single})">
+            <summary>
+            Writes the four cubic Bernstein basis values [B0(t), B1(t), B2(t), B3(t)] into
+            <paramref name="result"/> (must have at least 4 elements). Span output avoids the
+            per-call allocation that would otherwise dominate the inner Tensor sampling loop.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.RenderSoftMaskToImage(UglyToad.PdfPig.Graphics.SoftMask)">
+            <summary>
+            Renders a soft mask's transparency group into an offscreen <see cref="T:SkiaSharp.SKImage"/>
+            covering the full page bounds, ready to be applied via DstIn at PopState time.
+            <para>
+            The mask is rasterised at 2× page resolution to keep luminosity edges sharp once
+            the host SKPicture is later played back to a higher-DPI surface. The rendering CTM
+            matches the main canvas (Y-flip + soft mask's captured initial CTM) so that the
+            mask's shape lands at the same device pixels as the layer it will mask.
+            </para>
+            <para>
+            For /Luminosity masks the canvas is pre-cleared with the mask's BC (back-drop)
+            colour, typically black, so the soft mask's transparency group is composited
+            against the spec-mandated opaque backdrop. The DstIn paint then uses
+            <see cref="M:SkiaSharp.SKColorFilter.CreateLumaColor"/> to convert the resulting RGB to alpha.
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.TryGetActiveSoftMask(UglyToad.PdfPig.Graphics.SoftMask@)">
+            <summary>
+            Returns true (and the captured <see cref="T:UglyToad.PdfPig.Graphics.SoftMask"/>) when the current graphics state
+            has an active soft mask that must be applied to a per-paint operation.
+            <para>
+            Per PDF 1.7 §11.6.5.2, a soft mask in the graphics state shall be applied to every
+            painting operation while it is in scope - not just to whole transparency groups.
+            Form-level soft mask handling (see <see cref="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.ProcessFormXObject(UglyToad.PdfPig.Tokens.StreamToken,UglyToad.PdfPig.Tokens.NameToken)"/>) covers the case
+            where a soft mask wraps a /Form Do invocation; this helper covers the per-paint case
+            where a <c>gs</c> activates an SMask inside a form (or at top level) and subsequent
+            fills/strokes/glyphs/images must each be composited through the mask.
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Rendering.Skia.SkiaStreamProcessor.DrawWithSoftMask(UglyToad.PdfPig.Graphics.SoftMask,UglyToad.PdfPig.Graphics.Core.BlendMode,System.Action)">
+            <summary>
+            Wraps a single paint operation so that the active soft mask multiplies its source
+            alpha and the gs blend mode applies between the masked source and the backdrop.
+            <para>
+            Mechanism: open an offscreen <c>SaveLayer</c> tagged with the gs <paramref name="blendMode"/>
+            (and full alpha tint), let the caller draw into that layer with a Normal-blend paint,
+            composite the rendered mask into the layer with <see cref="F:SkiaSharp.SKBlendMode.DstIn"/> (using
+            <see cref="M:SkiaSharp.SKColorFilter.CreateLumaColor"/> for /Luminosity masks), then restore - the
+            restore is what performs the blend onto the backdrop.
+            </para>
+            <para>
+            The constant alpha (ca/CA) must already be baked into the inner paint's color so we
+            avoid double-multiplying it via the layer paint. Callers therefore use the regular
+            paint-cache call but pass <see cref="F:UglyToad.PdfPig.Graphics.Core.BlendMode.Normal"/> so the gs blend mode is
+            applied here at composite-back time rather than during the inner draw.
+            </para>
+            </summary>
+        </member>
+    </members>
+</doc>

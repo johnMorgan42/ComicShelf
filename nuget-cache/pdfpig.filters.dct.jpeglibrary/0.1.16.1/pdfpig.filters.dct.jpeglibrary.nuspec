@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>PdfPig.Filters.Dct.JpegLibrary</id>
+    <version>0.1.16.1</version>
+    <title>PdfPig.Filters.Dct.JpegLibrary</title>
+    <authors>BobLd</authors>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <license type="expression">Apache-2.0</license>
+    <licenseUrl>https://licenses.nuget.org/Apache-2.0</licenseUrl>
+    <icon>pdfpig.png</icon>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/BobLd/UglyToad.PdfPig.Filters.Dct.JpegLibrary</projectUrl>
+    <description>PdfPig fully managed implementation of the DCT (Jpeg) filter, based on JpegLibrary.</description>
+    <tags>PDF Reader Document Adobe PDFBox PdfPig pdf file C# dotnet .NET image jpg jpeg dct</tags>
+    <repository type="git" url="https://github.com/BobLd/UglyToad.PdfPig.Filters.Dct.JpegLibrary" branch="refs/heads/master" commit="3085d5ce409dece935706a843f6f661b34f1c00d" />
+    <dependencies>
+      <group targetFramework=".NETFramework4.6.2">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+        <dependency id="System.Memory" version="4.6.3" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework=".NETFramework4.7.1">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+        <dependency id="System.Memory" version="4.6.3" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework="net6.0">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework="net8.0">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework="net9.0">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework=".NETStandard2.0">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+        <dependency id="System.Memory" version="4.6.3" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework=".NETStandard2.1">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+        <dependency id="System.Runtime.CompilerServices.Unsafe" version="6.1.2" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>

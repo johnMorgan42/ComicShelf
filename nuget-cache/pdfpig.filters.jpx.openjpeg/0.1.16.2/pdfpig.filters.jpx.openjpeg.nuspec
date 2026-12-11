@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>PdfPig.Filters.Jpx.OpenJpeg</id>
+    <version>0.1.16.2</version>
+    <title>PdfPig.Filters.Jpx.OpenJpeg</title>
+    <authors>BobLd</authors>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <license type="expression">BSD-2-Clause</license>
+    <licenseUrl>https://licenses.nuget.org/BSD-2-Clause</licenseUrl>
+    <icon>pdfpig.png</icon>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/BobLd/UglyToad.PdfPig.Filters.Jpx.OpenJpeg</projectUrl>
+    <description>PdfPig fully managed implementation of the JPX (Jpeg2000) filter, based on OpenJPEG.net.</description>
+    <tags>PDF Reader Document Adobe PDFBox PdfPig pdf file C# dotnet .NET image jpx jpeg jpeg-2000</tags>
+    <repository type="git" url="https://github.com/BobLd/UglyToad.PdfPig.Filters.Jpx.OpenJpeg" branch="refs/heads/master" commit="df0a12a06fd496ddef5c7cd015d02b1bb8d0baeb" />
+    <dependencies>
+      <group targetFramework=".NETFramework4.6.2">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework=".NETFramework4.7.1">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework="net6.0">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework="net8.0">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework=".NETStandard2.0">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework=".NETStandard2.1">
+        <dependency id="PdfPig" version="0.1.16" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>

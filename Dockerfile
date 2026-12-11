@@ -1,10 +1,10 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
-ENV DOTNET_SYSTEM_NET_DISABLEIPV6=1
 COPY ComicShelf.csproj ./
-RUN dotnet restore ComicShelf.csproj --disable-parallel
+COPY nuget-cache/ /nuget-cache/
+RUN dotnet restore ComicShelf.csproj --source /nuget-cache
 COPY . .
-RUN dotnet publish ComicShelf.csproj -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish ComicShelf.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app

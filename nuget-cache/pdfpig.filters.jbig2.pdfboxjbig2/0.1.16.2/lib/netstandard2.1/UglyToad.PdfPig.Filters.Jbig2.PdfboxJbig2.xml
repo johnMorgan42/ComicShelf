@@ -1,0 +1,1126 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2</name>
+    </assembly>
+    <members>
+        <member name="F:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.cachedBytePosition">
+            <summary>
+            The byte the bit reader is currently handing out bits from, and the stream position it was
+            read from. Reading the eight bits of one byte used to pull that byte from the underlying
+            stream eight times, rewinding after each one; the stream content does not change while
+            decoding, so remembering it makes seven of those reads unnecessary.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.Length">
+            <inheritdoc />
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.Position">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.Seek(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.Read">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.Read(System.Span{System.Byte},System.Int32,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.Read(System.Span{System.Byte})">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.ReadBit">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.ReadBits(System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.ReadByte">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.ReadUnsignedInt">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.Mark">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.Reset">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.SkipBytes(System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.SkipBits">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.Dispose">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.AbstractImageInputStream.SetBitOffset(System.Int32)">
+            <summary>
+            Sets the bit offset to an integer between 0 and 7, inclusive. The byte offset
+            within the stream, as returned by getStreamPosition, is left unchanged.
+            A value of 0 indicates the most-significant bit, and a value of 7 indicates
+            the least significant bit, of the byte being read.
+            </summary>
+            <param name="bitOffset">the desired offset, as an int between 0 and 7, inclusive.</param>
+            <exception cref="T:System.ArgumentOutOfRangeException">thrown if bitOffset is not between 0 and 7, inclusive.</exception>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ArithmeticDecoder">
+            <summary>
+             This class represents the arithmetic decoder, described in ISO/IEC 14492:2001 in E.3
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ArithmeticIntegerDecoder">
+            <summary>
+            This class represents the arithmetic integer decoder, described in ISO/IEC 14492:2001 (Annex A).
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ArithmeticIntegerDecoder.Decode(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CX)">
+            <summary>
+            Arithmetic Integer Decoding Procedure, Annex A.2.
+            </summary>
+            <param name="cxIAx">cxIAx to be decoded</param>
+            <returns>Decoded value.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ArithmeticIntegerDecoder.DecodeIAID(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CX,System.Int64)">
+            <summary>
+            The IAID decoding procedure, Annex A.3.
+            </summary>
+            <param name="cxIAID">The contexts and statistics for decoding procedure.</param>
+            <param name="symCodeLen">Symbol code length</param>
+            <returns>The decoded value</returns>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CombinationOperator">
+            <summary>
+            This enumeration keeps the available logical operator defined in the JBIG2 ISO standard.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CX">
+            <summary>
+            CX represents the context used by arithmetic decoding and arithmetic integer decoding. It selects the probability
+            estimate and statistics used during decoding procedure.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CX.Mps">
+            <summary>
+            Returns the decision. Possible values are 0 or 1.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CX.#ctor(System.Int32,System.Int32)">
+            <summary>
+            Creates a new <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CX"/> instance
+            </summary>
+            <param name="size">Number of context values</param>
+            <param name="index">Start index</param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CX.ToggleMps">
+            <summary>
+            Flips the bit in actual "more predictable symbol" array element.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CX.Copy">
+            <summary>
+            Creates and returns a deep copy of this <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CX"/> instance.
+            The new instance will have the same context values, probability estimates,
+            and current index as this object, but will be a separate instance.
+            Changes to the copied object will not affect the original, and vice versa.
+            <para>
+            This is required when reusing arithmetic coding contexts across segments,
+            to avoid sharing mutable probability state between decoders.
+            </para>
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.EncodedTable">
+            <summary>
+            This class represents an encoded huffman table.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.EndOfStripe">
+            <summary>
+            This segment flags an end of stripe (see JBIG2 ISO standard, 7.4.9).
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.FixedSizeTable">
+            <summary>
+            This class represents a fixed size huffman table.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.GenericRefinementRegion">
+            <summary>
+            This class represents a generic refinement region and implements the procedure described in JBIG2 ISO standard, 6.3
+            and 7.4.7.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.GenericRefinementRegion.ParseHeader">
+            <summary>
+            Parses the flags described in JBIG2 ISO standard:
+            7.4.7.2 Generic refinement region segment flags.
+            7.4.7.3 Generic refinement region segment AT flags.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.GenericRefinementRegion.GetRegionBitmap">
+            <summary>
+            Decode using a template and arithmetic coding, as described in 6.3.5.6
+            </summary>
+            <returns>The decoded <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap"/>.</returns>
+            <exception cref="T:System.IO.IOException">if an underlying IO operation fails</exception>
+            <exception cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.InvalidHeaderValueException">if a segment header value is invalid</exception>
+            <exception cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IntegerMaxValueException"> if the maximum value limit of an integer is exceeded</exception>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.GenericRefinementRegion.SetPageBitmap(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap)">
+            <summary>
+            Call this to pass the page bitmap in case there is no reference bitmap.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.GenericRegion">
+            <summary>
+            This class represents a generic region segment.
+            Parsing is done as described in 7.4.5.
+            Decoding procedure is done as described in 6.2.5.7 and 7.4.6.4.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.GenericRegion.GetRegionBitmap">
+            <summary>
+            The procedure is described in 6.2.5.7, page 17.
+            </summary>
+            <returns>The decoded <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap"/>.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.GenericRegion.CopyLineAbove(System.Int32)">
+            <summary>
+            Each pixel gets the value from the corresponding pixel of the row above. Line 0 cannot get copied values (source
+            will be -1, doesn't exist).
+            </summary>
+            <param name="lineNumber">Coordinate of the row that should be set.</param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.GenericRegion.SetParameters(System.Boolean,System.Int64,System.Int64,System.Int32,System.Int32)">
+            <summary>
+            Used by <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary"/>.
+            </summary>
+            <param name="isMMREncoded">whether the data is MMR-encoded</param>
+            <param name="dataOffset">the offset</param>
+            <param name="dataLength">the length of the data</param>
+            <param name="gbh">bitmap height</param>
+            <param name="gbw">bitmap width</param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.GenericRegion.SetParameters(System.Boolean,System.Byte,System.Boolean,System.Boolean,System.Int16[],System.Int16[],System.Int32,System.Int32,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CX,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ArithmeticDecoder)">
+            <summary>
+            Used by <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary"/>.
+            </summary>
+            <param name="isMMREncoded">whether the data is MMR-encoded</param>
+            <param name="sdTemplate">sd template</param>
+            <param name="isTPGDon">is TPGDon</param>
+            <param name="useSkip">use skip</param>
+            <param name="sdATX">x values gbA pixels</param>
+            <param name="sdATY">y values gbA pixels</param>
+            <param name="symWidth">bitmap width</param>
+            <param name="hcHeight">bitmap height</param>
+            <param name="cx">context for the arithmetic decoder</param>
+            <param name="arithmeticDecoder">the arithmetic decode to be used</param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.GenericRegion.SetParameters(System.Boolean,System.Int64,System.Int64,System.Int32,System.Int32,System.Byte,System.Boolean,System.Boolean,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap,System.Int16[],System.Int16[])">
+            <summary>
+            Used by <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.PatternDictionary"/> and <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.HalftoneRegion"/>.
+            </summary>
+            <param name="isMMREncoded">whether the data is MMR-encoded</param>
+            <param name="dataOffset">the offset</param>
+            <param name="dataLength">the length of the data</param>
+            <param name="gbh">bitmap height</param>
+            <param name="gbw">bitmap width</param>
+            <param name="gbTemplate">gb template</param>
+            <param name="isTPGDon">is TPGDon</param>
+            <param name="useSkip">use skip</param>
+            <param name="gbAtX">x values of gbA pixels</param>
+            <param name="gbAtY">y values of gbA pixels</param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.GenericRegion.ResetBitmap">
+            <summary>
+            Simply sets the memory-critical bitmap of this region to {@code null}.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.HalftoneRegion">
+            <summary>
+            This class represents the data of segment type "Halftone region". Parsing is described in 7.4.5, page 67. Decoding
+            procedure in 6.6.5 and 7.4.5.2.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.HalftoneRegion.GetRegionBitmap">
+            <summary>
+            The procedure is described in JBIG2 ISO standard, 6.6.5.
+            </summary>
+            <returns>The decoded <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap"/></returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.HalftoneRegion.RenderPattern(System.Int32[])">
+            <summary>
+            This method draws the pattern into the region bitmap({ @code htReg}), as described in 6.6.5.2, page 42
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.HalftoneRegion.GrayScaleDecoding(System.Int32,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap)">
+            <summary>
+            Gray-scale image decoding procedure is special for halftone region decoding
+            and is described in Annex C.5 on page 98.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.HalftoneRegion.ComputeGrayScaleValues(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap[],System.Int32)">
+            <summary>
+            Returns the HGridHeight by HGridWidth grid of gray-scale values as a single row major array,
+            indexed as <c>y * HGridWidth + x</c>. It used to be a jagged array, which cost one heap
+            allocation per grid row on top of the outer array.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.HuffmanTable">
+            <summary>
+            This abstract class is the base class for all types of Huffman tables.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.HuffmanTable.Code">
+            <summary>
+             This inner class represents a code for use in Huffman tables.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.Length">
+            <summary>
+            Returns the total length of the stream, if known. Otherwise, -1 is returned.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.Position">
+            <summary>
+            Returns the current byte position of the stream.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.Mark">
+            <summary>
+            Marks a position in the stream to be returned to by a subsequent call to reset. Additionally, calls to mark and reset may be nested arbitrarily.
+            An arbitrary amount of data may be read following the call to mark.
+            The bit position used by the readBits method is saved and restored by each pair of calls to mark and reset.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.Read">
+            <summary>
+            Reads a single byte from the stream and returns it as an integer between 0 and 255. If the end of the stream is reached, -1 is returned.
+            The bit offset within the stream is reset to zero before the read occurs.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.Read(System.Span{System.Byte})">
+            <summary>
+            Reads up to b.length bytes from the stream, and stores them into b starting at index 0. The number of bytes read is returned.
+            If no bytes can be read because the end of the stream has been reached, -1 is returned.
+            The bit offset within the stream is reset to zero before the read occurs.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.Read(System.Span{System.Byte},System.Int32,System.Int32)">
+            <summary>
+            Reads up to len bytes from the stream, and stores them into b starting at index off. The number of bytes read is returned. If no bytes can be read because the end of the stream has been reached, -1 is returned.
+            The bit offset within the stream is reset to zero before the read occurs.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.ReadBit">
+            <summary>
+            Reads a single bit from the stream and returns it as an int with the value 0 or 1. The bit offset is advanced by one and reduced modulo 8.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.ReadBits(System.Int32)">
+            <summary>
+            Reads a bitstring from the stream and returns it as a long, with the first bit read becoming the most significant bit of the output. The read starts within the byte indicated by getStreamPosition, at the bit given by getBitOffset. The bit offset is advanced by numBits and reduced modulo 8.
+            The byte order of the stream has no effect on this method. The return value of this method is constructed as though the bits were read one at a time, and shifted into the right side of the return value,
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.ReadByte">
+            <summary>
+            Reads a byte from the stream and returns it as a byte value. Byte values between 0x00 and 0x7f represent integer values between 0 and 127. Values between 0x80 and 0xff represent negative values from -128 to /1.
+            The bit offset within the stream is reset to zero before the read occurs.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.ReadUnsignedInt">
+            <summary>
+            Reads 4 bytes from the stream, and (conceptually) concatenates them according to the current byte order, converts the result to a long, masks it with 0xffffffffL in order to strip off any sign-extension bits, and returns the result as an unsigned long value.
+            The bit offset within the stream is reset to zero before the read occurs
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.Reset">
+            <summary>
+            Returns the stream pointer to its previous position, including the bit offset, at the time of the most recent unmatched call to mark.
+            Calls to reset without a corresponding call to mark have no effect.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.Seek(System.Int64)">
+            <summary>
+            Sets the current stream position to the desired location. The next read will occur at this location. The bit offset is set to 0.
+            It is legal to seek past the end of the file; an <see cref="T:System.IO.EndOfStreamException"/> will be thrown only if a read is performed.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.SkipBits">
+            <summary>
+            Skips remaining bits in the current byte.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream.SkipBytes(System.Int32)">
+            <summary>
+            Moves the stream position forward by a given number of bytes. It is possible that this method will only be able to skip forward by a smaller number of bytes than requested, for example if the end of the stream is reached. In all cases, the actual number of bytes skipped is returned.
+            The bit offset is set to zero prior to advancing the position.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IJbigDictionary">
+            <summary>
+            Interface for all JBIG2 dictionaries segments.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IJbigDictionary.GetDictionary">
+            <summary>
+            Decodes a dictionary segment and returns the result.
+            </summary>
+            <returns>A list of <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap"/>s as a result of the decoding process of dictionary segments.</returns>
+            <exception cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.InvalidHeaderValueException">if the segment header value is invalid.</exception>
+            <exception cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IntegerMaxValueException">if the maximum value limit of an integer is exceeded.</exception>
+            <exception cref="T:System.IO.IOException">if an underlying IO operation fails.</exception>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream.Length">
+            <inheritdoc />
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream.Position">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream.#ctor(System.ReadOnlySpan{System.Byte})">
+            <summary>
+            Constructs a <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream"/> that will read the image data
+            from a given byte array.
+            <para>Prefer using the constructor that takes a <see cref="T:System.ReadOnlyMemory`1"/> instead.</para>
+            </summary>
+            <param name="bytes"></param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream.#ctor(System.ReadOnlyMemory{System.Byte})">
+            <summary>
+            Constructs a <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream"/> that will read the image data
+            from a given byte array.
+            </summary>
+            <param name="bytes"></param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream.#ctor(System.IO.Stream)">
+            <summary>
+            Constructs a <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream"/> that will read the image data
+            from a given <see cref="T:System.IO.Stream"/>.
+            </summary>
+            <param name="input">the <see cref="T:System.IO.Stream"/> to read the image data from.></param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream.Seek(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream.Read">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream.Read(System.Span{System.Byte},System.Int32,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ImageInputStream.Dispose">
+            <inheritdoc />
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IntegerMaxValueException">
+            <summary>
+            Can be used if the maximum value limit of an integer is exceeded.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.InternalNode">
+            <summary>
+             This class represents an internal node of a Huffman tree. It contains two child nodes.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IRegion">
+            <summary>
+            Interface for all JBIG2 region segments.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IRegion.RegionInfo">
+            <summary>
+            Returns <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.RegionSegmentInformation"/> about this region.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IRegion.GetRegionBitmap">
+            <summary>
+            Decodes and returns a regions content.
+            </summary>
+            <returns>The decoded region as <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap"/>.</returns>
+            <exception cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.InvalidHeaderValueException">if the segment header value is invalid.</exception>
+            <exception cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IntegerMaxValueException">if the maximum value limit of an integer is exceeded.</exception>
+            <exception cref="T:System.IO.IOException">if an underlying IO operation fails.</exception>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ISegmentData">
+            <summary>
+            Interface for all data parts of segments.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ISegmentData.Init(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream)">
+            <summary>
+            Parse the stream and read information of header.
+            </summary>
+            <param name="header">The segments' header (to make referred-to segments available in data part).</param>
+            <param name="sis">Wrapped { @code ImageInputStream} into {@code SubInputStream}.</param>
+            <exception cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.InvalidHeaderValueException">if the segment header value is invalid.</exception>
+            <exception cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IntegerMaxValueException">if the maximum value limit of an integer is exceeded.</exception>
+            <exception cref="T:System.IO.IOException">if an underlying IO operation fails.</exception>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap">
+            <summary>
+            This class represents a bi-level image that is organized like a bitmap.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap.Height">
+            <summary>
+            The height of the bitmap in pixels.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap.Width">
+            <summary>
+            The width of the bitmap in pixels.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap.RowStride">
+            <summary>
+            The amount of bytes used per row.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap.#ctor(System.Int32,System.Int32)">
+            <summary>
+            Creates an instance of a blank image.
+            The image data is stored in a byte array. Each pixel is stored as one bit, so that each byte contains 8 pixel.
+            A pixel has by default the value 0 for white and 1 for black.
+            Row stride means the amount of bytes per line. It is computed automatically and fills the pad bits with 0.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap.GetPixel(System.Int32,System.Int32)">
+            <summary>
+            Returns the value of a pixel specified by the given coordinates.
+            By default, the value is 0 for a white pixel and 1 for a black pixel.
+            The value is placed in the rightmost bit in the byte.
+            </summary>
+            <param name="x">The x-coordinate of the pixel.</param>
+            <param name="y">The y-coordinate of the pixel.</param>
+            <returns>The value of a pixel.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap.GetByteIndex(System.Int32,System.Int32)">
+            <summary>
+            Returns the index of the byte that contains the pixel, specified by the
+            pixel's x and y coordinates.
+            </summary>
+            <param name="x">The x-coordinate of the pixel.</param>
+            <param name="y">The y-coordinate of the pixel.</param>
+            <returns>The index of the byte that contains the specified pixel.</returns>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap.ByteArray">
+            <summary>
+            Returns the bitmap as a byte array.
+            <para>8 pixels per byte, 0 for white, 1 for black.</para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap.GetByte(System.Int32)">
+            <summary>
+            Returns a byte from the bitmap byte array.
+            </summary>
+            <param name="index">The array index that specifies the position of the wanted byte.</param>
+            <returns>The byte at the requested index.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap.SetByte(System.Int32,System.Byte)">
+            <summary>
+            Sets the given value at the given array index position.
+            </summary>
+            <param name="index">The array index that specifies the position of a byte.</param>
+            <param name="value">The byte that should be set.</param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap.GetByteAsInteger(System.Int32)">
+            <summary>
+            Converts the byte at specified index into an integer and returns the value.
+            if the given index is out of bound.
+            </summary>
+            <param name="index">The array index that specifies the position of the wanted byte.</param>
+            <returns>The converted byte at the requested index as an integer.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap.GetBitOffset(System.Int32)">
+            <summary>
+            Computes the offset of the given x coordinate in its byte. The method uses optimized modulo
+            operation for a better performance.
+            </summary>
+            <param name="x">The x coordinate of a pixel.</param>
+            <returns>The bit offset of a pixel in its byte.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmaps.Extract(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Rectangle,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap)">
+            <summary>
+            Returns the specified rectangle area of the bitmap.
+            </summary>
+            <param name="roi">A <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Rectangle"/> that specifies the requested image section.</param>
+            <param name="src">src the given bitmap</param>
+            <returns>A <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap"/> that represents the requested image section.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmaps.CombineBytes(System.Byte,System.Byte,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CombinationOperator)">
+            <summary>
+            The method combines two given bytes with a logical operator.
+            The JBIG2 Standard specifies 5 possible combinations of bytes.
+            Hint: Please take a look at ISO/IEC 14492:2001 (E) for detailed definition
+            and description of the operators.
+            </summary>
+            <param name="value1">The value that should be combined with value2.</param>
+            <param name="value2">The value that should be combined with value1.</param>
+            <param name="op">The specified combination operator.</param>
+            <returns>The combination result.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmaps.Blit(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap,System.Int32,System.Int32,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CombinationOperator)">
+            <summary>
+            This method combines a given bitmap with the current instance.
+            Parts of the bitmap to blit that are outside of the target bitmap will be ignored.
+            </summary>
+            <param name="src">The bitmap that should be combined with the one of the current instance.</param>
+            <param name="dst">The destination bitmap.</param>
+            <param name="x">The x coordinate where the upper left corner of the bitmap to blit should be positioned.</param>
+            <param name="y">The y coordinate where the upper left corner of the bitmap to blit should be positioned.</param>
+            <param name="combinationOperator">The combination operator for combining two pixels.</param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmaps.Unpad(System.Int32,System.Byte)">
+            <summary>
+            Removes unnecessary bits from a byte.
+            </summary>
+            <param name="padding">The amount of unnecessary bits.</param>
+            <param name="value">The byte that should be cleaned up.</param>
+            <returns>A cleaned byte.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmaps.CombineRun(System.ReadOnlySpan{System.Byte},System.Span{System.Byte},UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CombinationOperator)">
+            <summary>
+            Applies <paramref name="op"/> element-wise between <paramref name="source"/> and
+            <paramref name="destination"/>, writing the result into <paramref name="destination"/>.
+            Equivalent to calling <see cref="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmaps.CombineBytes(System.Byte,System.Byte,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CombinationOperator)"/> for each byte, with the destination as
+            value1 and the source as value2.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmaps.GetBitTruthTable(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CombinationOperator)">
+            <summary>
+            Returns the combination operator as a four bit truth table, where bit
+            <c>(dstBit &lt;&lt; 1) | srcBit</c> holds the resulting pixel value. Mirrors
+            <see cref="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmaps.CombineBytes(System.Byte,System.Byte,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CombinationOperator)"/> for single bit operands, including its fall through to REPLACE.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document">
+            <summary>
+            This class represents the document structure with its pages and global segments.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.organisationType">
+            <summary>
+            According to D.4.2 - File header bit 0
+            This flag contains information about the file organization:
+            1: for sequential
+            0: for random access
+            You can use the constants <see cref="F:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.RANDOM"/> and <see cref="F:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.SEQUENTIAL"/>.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.IsNumberOfPageUnknown">
+            <summary>
+            According to D.4.2 - Bit 1
+            true: if amount of pages is unknown, amount of pages field is not present.
+            false: if there is a field in the file header where the amount of pages can be read
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.NumberOfPages">
+            <summary>
+            According to D.4.3 - Number of pages field (4 bytes).
+            Only present if <see cref="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.IsNumberOfPageUnknown"/> is false.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.IsGbUseExtTemplate">
+            <summary>
+            Defines whether extended Template is used.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.GlobalSegments">
+            <summary>
+            Holds a load of segments, that aren't associated with a page.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.GetGlobalSegment(System.Int32)">
+            <summary>
+            Retrieves the segment with the given segment number considering only segments
+            that aren't associated with a page.
+            </summary>
+            <param name="segmentNumber">The number of the requested segment.</param>
+            <returns>The requested <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader"/>.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.GetPage(System.Int32)">
+            <summary>
+            Retrieves a <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page"/> specified by the given page number.
+            </summary>
+            <param name="pageNumber">The page number of the requested <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page"/>.</param>
+            <returns>The requested <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page"/>.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.Dispose">
+            <summary>
+            Disposes the supplied <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream"/>.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.GetAmountOfPages">
+            <summary>
+            Retrieves the amount of pages in this JBIG2 document. If the pages are striped,
+            the document will be completely parsed and the amount of pages will be gathered.
+            </summary>
+            <returns>The amount of pages in this JBIG2 document.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.MapStream">
+            <summary>
+            This method maps the stream and stores all segments.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.DetermineRandomDataOffsets(System.Collections.Generic.List{UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader},System.Int64)">
+            <summary>
+            Determines the start of the data parts and sets the offset.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.ParseFileHeader">
+            <summary>
+            This method reads the stream and sets variables for information about organization type and length etc.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document.ReachedEndOfStream(System.Int64)">
+            <summary>
+            This method checks, if the stream is at its end to avoid
+            <see cref="T:System.IO.EndOfStreamException"/>s and reads 32 bits.
+            </summary>
+            <returns>true, if end of stream reached. false, if there are more bytes to read</returns>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Globals">
+            <summary>
+            This class stores segments, that aren't associated to a page.
+            If the data is embedded in another format, for example PDF, this segments might be stored separately in the file.
+            This segments will be decoded on demand and all results are stored in the document object and can be retrieved from
+            there.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page">
+            <summary>
+            This class represents a JBIG2 page.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page.GetSegment(System.Int32)">
+            <summary>
+            This method searches for a segment specified by its number.
+            </summary>
+            <param name="number">Segment number of the segment to search for.</param>
+            <returns>The retrieved <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader"/> or null.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page.GetPageInformationSegment">
+            <summary>
+            Returns the associated page information segment.
+            </summary>
+            <returns>The associated <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.PageInformation"/> segment or null if not available.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page.GetBitmap">
+            <summary>
+            Returns the decoded bitmap if present. Otherwise the page bitmap will be composed before returning
+            the result.
+            </summary>
+            <returns>The result of decoding a page</returns>
+            <exception cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Exception"/>
+            <exception cref="T:System.IO.IOException"/>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page.ComposePageBitmap">
+            <summary>
+            This method composes the bitmaps of segments to a page and stores the page as a <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap"/>.
+            </summary>
+            <exception cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Exception"/>
+            <exception cref="T:System.IO.IOException"/>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page.FitsPage(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.PageInformation,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap)">
+            <summary>
+            Check if we have only one region that forms the complete page. If the dimension equals the page's dimension set
+            the region's bitmap as the page's bitmap. Otherwise we have to blit the smaller region's bitmap into the page's
+            bitmap.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page.CountRegions">
+            <summary>
+            This method counts the regions segments. If there is only one region, the bitmap
+            of this segment is equal to the page bitmap and blitting is not necessary.
+            </summary>
+            <returns>Number of regions.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page.GetCombinationOperator(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.PageInformation,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.CombinationOperator)">
+            <summary>
+            This method checks and sets, which combination operator shall be used.
+            </summary>
+            <param name="pi"><see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.PageInformation"/> object.</param>
+            <param name="newOperator">The combination operator, specified by actual segment.</param>
+            <returns>the new combination operator.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page.Add(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader)">
+            <summary>
+            Adds a <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader"/> into the page's segments map.
+            </summary>
+            <param name="segment">The segment to be added.</param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page.ClearSegmentData">
+            <summary>
+            Resets the memory-critical segments to force on-demand-decoding and to avoid
+            holding the segments' bitmap too long.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Page.ClearPageData">
+            <summary>
+            Reset memory-critical parts of page.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Rectangle.X">
+            <summary>
+            The x-coordinate of the upper-left corner of the rectangle.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Rectangle.Y">
+            <summary>
+            The y-coordinate of the upper-left corner of the rectangle.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Rectangle.Width">
+            <summary>
+            The width of the rectangle.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Rectangle.Height">
+            <summary>
+            The height of the rectangle.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Rectangle.#ctor(System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>
+            Create a new <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Rectangle"/>.
+            </summary>
+            <param name="x">The x-coordinate of the upper-left corner of the rectangle.</param>
+            <param name="y">The y-coordinate of the upper-left corner of the rectangle.</param>
+            <param name="width">The width of the rectangle.</param>
+            <param name="height">The height of the rectangle.</param>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.MMRConstants">
+            <summary>
+            Constants for MMR (de)compression.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.MMRDecompressor">
+            <summary>
+            A decompressor for MMR compression.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.MMRDecompressor.RunData">
+            <summary>
+            A class encapsulating the compressed raw data.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.MMRDecompressor.RunData.UncompressGetNextCodeLittleEndian">
+            <summary>
+            Fill up the code word in little endian mode. This is a hotspot, therefore the algorithm is heavily optimised.
+            For the frequent cases (i.e. short words) we try to get away with as little work as possible.
+            This method returns code words of 16 bits, which are aligned to the 24th bit.The lowest 8 bits are used as a
+            "queue" of bits so that an access to the actual data is only needed, when this queue becomes empty.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.MMRDecompressor.RunData.Align">
+            <summary>
+            Skip to next byte
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.MMRDecompressor.CreateLittleEndianTable(System.Int32[][])">
+             <summary>
+             For little endian, the tables are structured like this:
+             
+              v--------v length = FIRST_LEVEL_TABLE_LENGTH
+              v---- - v length = SECOND_LEVEL_TABLE_LENGTH
+              A code word which fits into the first level table(length= 3)
+               [Cccvvvvv]
+            
+              A code word which needs the second level table also(length= 10)
+               [Cccccccc] -> [ccvvv]
+            
+            
+              "C" denotes the first code word bit
+              "c" denotes a code word bit
+              "v" denotes a variant bit
+             </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Node">
+            <summary>
+            Base class for all nodes in a Huffman tree.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.OutOfBandNode">
+            <summary>
+            Represents an out of band node in a Huffman tree.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.PageInformation">
+            <summary>
+            This class represents the segment type "Page information", 7.4.8 (page 73).
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.PatternDictionary">
+            <summary>
+            This class represents the segment type "Pattern dictionary", 7.4.4.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.PatternDictionary.GetDictionary">
+            <summary>
+            This method decodes a pattern dictionary segment and returns an array of
+            <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap"/>s. Each <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap"/> is a pattern.
+            The procedure is described in 6.7.5 (page 43).
+            </summary>
+            <returns>An array of <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Bitmap"/>s as result of the decoding procedure.</returns>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Profiles">
+            <summary>
+            This class is not implemented yet and empty. Wait for use cases.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.RegionSegmentInformation">
+            <summary>
+            This class represents the "Region segment information" field, 7.4.1(page 50).
+            Every region segment data starts with this part.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.RegionSegmentInformation.BitmapWidth">
+            <summary>
+            Region segment bitmap width, 7.4.1.1
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.RegionSegmentInformation.BitmapHeight">
+            <summary>
+            Region segment bitmap height, 7.4.1.2 
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.RegionSegmentInformation.X">
+            <summary>
+            Region segment bitmap X location, 7.4.1.3
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.RegionSegmentInformation.Y">
+            <summary>
+            Region segment bitmap Y location, 7.4.1.4
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.RegionSegmentInformation.CombinationOperator">
+            <summary>
+            Region segment flags, 7.4.1.5
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader">
+            <summary>
+            The basic class for all JBIG2 segments.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader.ReadSegmentNumber(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream)">
+            <summary>
+            7.2.2 Segment number
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader.ReadSegmentHeaderFlag(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream)">
+            <summary>
+            7.2.3 Segment header flags
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader.ReadAmountOfReferredToSegments(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream)">
+            <summary>
+            7.2.4 Amount of referred-to segments
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader.ReadReferredToSegmentsNumbers(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream,System.Int32)">
+            <summary>
+            7.2.5 Referred-to segments numbers
+            Gathers all segment numbers of referred-to segments.The segments itself are stored in the
+            <see cref="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader.RtSegments"/> array.
+            </summary>
+            <param name="subInputStr">Wrapped source data input stream.</param>
+            <param name="countOfReferredToSegments">The number of referred - to segments.</param>
+            <returns>An array with the segment number of all referred - to segments.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader.ReadSegmentPageAssociation(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Jbig2Document,UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream,System.Int32,System.Int32[])">
+            <summary>
+            7.2.6 Segment page association
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader.ReadSegmentDataLength(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream)">
+            <summary>
+            7.2.7 Segment data length. Reads the length of the data part in bytes.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader.ReadDataStartOffset(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream,System.Int32)">
+            <summary>
+            Sets the offset only if organization type is SEQUENTIAL. If random, data starts after segment headers and can be
+            determined when all segment headers are parsed and allocated.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader.GetDataInputStream">
+            <summary>
+            Creates and returns a new <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream"/> that provides the data part of this segment.
+            It is a clipped view of the source input stream.
+            </summary>
+            <returns>The <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream"/> that represents the data part of the segment.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SegmentHeader.GetSegmentData">
+            <summary>
+            Retrieves the segments' data part.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream">
+            <summary>
+            A wrapper for an <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream"/> which is able to provide a view of a specific part of the wrapped stream.
+            Read accesses to the wrapped stream are synchronized, so that users of this stream need to deal with synchronization
+            against other users of the same instance, but not against other users of the wrapped stream.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.offset">
+            <summary>
+            The position in the wrapped stream at which the window starts. Offset is an absolut value.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.buffer">
+            <summary>
+            A buffer which is used to improve read performance.
+            <para>Allocated on first use and never larger than the window itself. One of these streams is
+            created per segment, and the bulk read path never touches this buffer, so allocating the full
+            size up front cost several KB per segment that was usually wasted.</para>
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.bufferBase">
+            <summary>
+            Location of the first byte in the buffer with respect to the start of the stream.
+            </summary>
+        </member>
+        <member name="F:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.bufferTop">
+            <summary>
+            Location of the last byte in the buffer with respect to the start of the stream.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.Length">
+            <summary>
+            <inheritdoc />
+            The length of the window. Length is a relative value.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.Position">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.#ctor(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.IImageInputStream,System.Int64,System.Int64)">
+            <summary>
+            Constructs a new SubInputStream which provides a view of the wrapped stream.
+            </summary>
+            <param name="iis">The stream to be wrapped.</param>
+            <param name="offset">The absolute position in the wrapped stream at which the sub-stream starts.</param>
+            <param name="length">The length of the sub-stream.</param>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.Read">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.Read(System.Span{System.Byte},System.Int32,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.Seek(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.Dispose">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SubInputStream.FillBuffer">
+            <summary>
+            Fill the buffer at the current stream position.
+            </summary>
+            <returns>true if successful, false otherwise</returns>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary">
+            <summary>
+            This class represents the data of segment type "Symbol dictionary". Parsing is described in
+            7.4.2.1.1 - 7.4.1.1.5 and decoding procedure is described in 6.5.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary.AdoptRetainedCodingContexts(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary)">
+            <summary>
+            Adopt retained arithmetic coding context from another symbol dictionary.
+            <para>
+            Per spec 7.4.2.2, only bitmap coding statistics (CX) are reused; configuration
+            compatibility is validated in <see cref="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary.ParseHeader"/> before this is called, and the
+            <see cref="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ArithmeticDecoder"/> must not be reused as it is bound to the current stream.
+            </para>
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary.ValidateContextValues(UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary)">
+            <summary>
+            The values of SDHUFF, SDREFAGG, SDTEMPLATE, SDRTEMPLATE, and all of the AT locations
+            (both direct and refinement) for this symbol dictionary must match the corresponding
+            values from the symbol dictionary whose context values are being used.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary.GetDictionary">
+            <summary>
+            6.5.5 Decoding the symbol dictionary.
+            </summary>
+            <returns>List of decoded symbol bitmaps.</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary.ResetBitmapCodingStatistics">
+            <summary>
+            Step 4 (7.4.2.2): Reset arithmetic coding statistics for the generic region and
+            generic refinement region decoding procedures to zero. Only the bitmap CX is reset
+            here; integer coder contexts are separate (step 5).
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary.ResetIntegerCoderStatistics">
+            <summary>
+            Step 5 (7.4.2.2): Reset arithmetic coding statistics for all contexts of all
+            arithmetic integer coders to zero.
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary.DecodeHeightClassDeltaHeightWithHuffman">
+            <summary>
+            6.5.6 if isHuffmanEncoded,
+            </summary>
+            <returns>Result of decoding HCDH</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary.GetSbSymCodeLen">
+            <summary>
+            6.5.8.2.3 - Setting SBSYMCODES and SBSYMCODELEN
+            </summary>
+            <returns>Result of computing SBSYMCODELEN</returns>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary.SetSymbolsArray">
+            <summary>
+            6.5.8.2.4 - Setting SBSYMS
+            </summary>
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.SymbolDictionary.RetrieveImportSymbols">
+            <summary>
+            Concatenates symbols from all referred-to segments.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.Table">
+            <summary>
+            This class represents a "Table" segment. It handles custom tables, see Annex B.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.TextRegion">
+            <summary>
+            This class represented the segment type "Text region", 7.4.3, page 56.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.Jbig2.ValueNode">
+            <summary>
+            Represents a value node in a Huffman tree. It is a leaf of a tree.
+            </summary>
+        </member>
+        <member name="T:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.PdfboxJbig2DecodeFilter">
+            <summary>
+            JBIG2 Filter for monochrome image data.
+            </summary>
+        </member>
+        <member name="P:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.PdfboxJbig2DecodeFilter.IsSupported">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.PdfboxJbig2DecodeFilter.Decode(System.Memory{System.Byte},UglyToad.PdfPig.Tokens.DictionaryToken,UglyToad.PdfPig.Filters.IFilterProvider,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:UglyToad.PdfPig.Filters.Jbig2.PdfboxJbig2.PdfboxJbig2DecodeFilter.InvertBits(System.Byte[])">
+            <summary>
+            Inverts every byte of the decoded bitmap.
+            <para>This runs over the entire output on every decode and is a bulk bitwise complement over
+            a contiguous byte array with no dependencies between elements, so it vectorises cleanly.</para>
+            </summary>
+        </member>
+    </members>
+</doc>

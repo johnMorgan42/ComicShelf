@@ -1,5 +1,6 @@
 services:
   comicshelf:
+    image: reminiscinglemon/comicshelf:latest
     build: .
     ports:
       - "8081:8080"

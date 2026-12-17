@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: comicshelf
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: comicshelf
+  template:
+    metadata:
+      labels:
+        app: comicshelf
+    spec:
+      containers:
+        - name: comicshelf
+          image: reminiscinglemon/comicshelf:20
+          ports:
+            - containerPort: 8080
+          env:
+            - name: Logging__LogLevel__Microsoft.AspNetCore.Hosting.Diagnostics
+              value: "Information"
